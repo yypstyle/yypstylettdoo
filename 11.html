@@ -2880,7 +2880,7 @@ function getGroupSnapshot(){
     }
     const brand=getBrand(m.product.name,m.product.supplier,m.product.row);
     const key=`${origin}|${m.product.variety}|${brand||''}`;
-    if(!groups[key])groups[key]={origin,variety:m.product.variety,brand,items:[],minRow:Infinity};
+    if(!groups[key])groups[key]={origin,variety:m.product.variety,brand,key,items:[],minRow:Infinity};
     groups[key].items.push(m);groups[key].minRow=Math.min(groups[key].minRow,m.product.row);
   }
   const sorted=Object.values(groups).sort((a,b)=>a.minRow-b.minRow);
@@ -2889,7 +2889,7 @@ function getGroupSnapshot(){
     const tNet=g.items.reduce((s,i)=>s+(i.product.netWeight||0)*i.qty,0);
     const tGross=g.items.reduce((s,i)=>s+grossOf(i.product,i.qty),0);
     const tPrice=g.items.reduce((s,i)=>s+((i.product.price||0)+1)*i.qty,0);
-    return {variety:g.variety,origin:g.origin,tQty,tNet,tGross,tPrice};
+    return {key:g.key,variety:g.variety,origin:g.origin,brand:g.brand,tQty,tNet,tGross,tPrice};
   });
 }
 
@@ -2911,8 +2911,24 @@ function applyWeight(){
   const afterSnapshot=getGroupSnapshot();
   renderMatch(matchedItems,unmatchedItems,excludedItems);
   saveCarState();
-  // 显示前后对比
-  showWeightDiff(weightBeforeSnapshot,afterSnapshot);
+  // 磅单调整后直接显示改后的微信消息，尾部标注改动组号（按新消息的组号）
+  const sorted=buildWechatGroups();
+  const msg=_doGenWechat(carNo||'',sorted);
+  const afterMap={};
+  sorted.forEach((g,i)=>{
+    const tQty=g.items.reduce((s,x)=>s+x.qty,0);
+    const tNet=g.items.reduce((s,x)=>s+(x.product.netWeight||0)*x.qty,0);
+    const tPrice=g.items.reduce((s,x)=>s+((x.product.price||0)+1)*x.qty,0);
+    afterMap[g.origin+'|'+g.variety+'|'+(g.brand||'')]={no:i+1,tQty,tNet,tPrice};
+  });
+  const changed=[];
+  for(const [k,o] of Object.entries(afterMap)){
+    const b=(weightBeforeSnapshot||[]).find(s=>s.key===k);
+    if(!b){changed.push(o.no);continue;}
+    if(b.tQty!==o.tQty||Math.abs(b.tNet-o.tNet)>0.01||Math.abs(b.tPrice-o.tPrice)>0.01)changed.push(o.no);
+  }
+  changed.sort((a,b)=>a-b);
+  showResult(msg+(changed.length?'\n\n改了'+changed.join('、'):''),'微信消息（已按磅单调整更新）');
   closeWeight();
 }
 
@@ -2961,6 +2977,20 @@ document.getElementById('carNoInput').addEventListener('keydown',function(e){if(
 // ===== 磅单匹配结束 =====
 function genWechat(){
   if(matchedItems.length===0){alert('没有匹配数据');return;}
+  const sorted=buildWechatGroups();
+  let car=carNo||'';
+  if(!car){
+    document.getElementById('carNoModal').style.display='flex';
+    document.getElementById('carNoInput').value='';
+    renderCarNoQuickBtns();
+    document.getElementById('carNoInput').focus();
+    window._genWechatPending={sorted};
+    return;
+  }
+  showResult(_doGenWechat(car,sorted),'微信消息（点击复制）');
+}
+// 微信消息分组（genWechat / 磅单调整后直接出消息 共用）
+function buildWechatGroups(){
   const groups={};
   for(const m of matchedItems){
     let origin=ORIGIN[m.product.supplier]||'';
@@ -2975,17 +3005,7 @@ function genWechat(){
     if(!groups[key])groups[key]={origin,variety:m.product.variety,brand,items:[],minRow:Infinity};
     groups[key].items.push(m);groups[key].minRow=Math.min(groups[key].minRow,m.product.row);
   }
-  const sorted=Object.values(groups).sort((a,b)=>a.minRow-b.minRow);
-  let car=carNo||'';
-  if(!car){
-    document.getElementById('carNoModal').style.display='flex';
-    document.getElementById('carNoInput').value='';
-    renderCarNoQuickBtns();
-    document.getElementById('carNoInput').focus();
-    window._genWechatPending={sorted};
-    return;
-  }
-  _doGenWechat(car,sorted);
+  return Object.values(groups).sort((a,b)=>a.minRow-b.minRow);
 }
 function confirmCarNo(){
   const car=document.getElementById('carNoInput').value.trim();
@@ -3025,7 +3045,7 @@ function _doGenWechat(car,sorted){
   const tNetAll=matchedItems.reduce((s,i)=>s+(i.product.netWeight||0)*i.qty,0);
   const tPriceAll=matchedItems.reduce((s,i)=>s+((i.product.price||0)+1)*i.qty,0);
   msg+=`總數量${tBoxes}箱\n總淨重${tNetAll.toFixed(2)}kg\n總價錢¥${tPriceAll.toFixed(2)}`;
-  showResult(msg,'微信消息（点击复制）');
+  return msg;
 }
 
 const CC_XMF = s => !!(s && (s.indexOf('興明發') >= 0 || s.indexOf('兴明发') >= 0));
