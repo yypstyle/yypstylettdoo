@@ -1562,6 +1562,8 @@ function loadCarState(){
   }else{document.getElementById('carNoBar').style.display='none';}
   document.getElementById('imgPreview').style.display='none';document.getElementById('previewImg').src='';
   document.getElementById('resultCard').style.display='none';
+  // 「原文→清洗后」面板不随车次保存：还原时收起并清空，避免显示别的车次（或页面里固化的旧清单）
+  document.getElementById('diffPanel').style.display='none';document.getElementById('diffContent').innerHTML='';
   if(matchedItems.length>0)renderMatch(matchedItems,unmatchedItems,excludedItems);
   else document.getElementById('matchCard').style.display='none';
   renderManual();
@@ -1870,15 +1872,36 @@ function carNoRe(){
 function cleanText(text){
   carNo='';carTrip=0;carNoCustomer='';
   const rawLines=text.split('\n');
-  const first=rawLines[0].trim().replace(/^\*+/,'');
-  let carMatch=first.match(carNoRe());
-  let carMatchLine=first;
+  // 2026-12-07 用户定：微信转发装车单首行一般是「客户+车号」。车号只认首行（跳过空行）；
+  // 首行不是车号时，只接受带「车/趟/头/首」字样的行——不再把任意「产品 数量」行当车号，
+  // 避免把 H30碗 19、16oz-9802 7 这类行当成车号并丢弃该行之前的产品。
+  let startIdx=0;
+  while(startIdx<rawLines.length&&!rawLines[startIdx].trim())startIdx++;
+  const first=rawLines[startIdx]?rawLines[startIdx].trim().replace(/^\*+/,''):'';
+  // 首行车号只认三种形态：① 行内带「车/趟/头/首」；② 中文客户开头+常用车号(可带趟次)；
+  // ③ 整行就是常用车号(可带趟次)。其余一律按产品行解析——「H30碗 19」「16oz-9802 7」这类
+  // 首行产品行不再被当车号丢行（2026-12-07 用户定：首行一般是「客户+车号」）。
+  let carMatch=null;
+  let carMatchLine='';
+  let carMatchIdx=startIdx;
+  if(first){
+    if(/[車车頭头首趟]/.test(first)){const m1=first.match(carNoRe());if(m1){carMatch=m1;carMatchLine=first;}}
+    else{
+      const cars=getCommonCars().sort((a,b)=>b.length-a.length);
+      const tp='(?:[-\u2014]([1-9])|([二三四五六七八九]))?';
+      const m2=first.match(new RegExp('^[\\u4e00-\\u9fff]{1,12}[\\s:：]*('+cars.join('|')+')'+tp+'$'));
+      const m3=first.match(new RegExp('^('+cars.join('|')+')'+tp+'$'));
+      if(m2){carMatch=[,m2[1],m2[2],m2[3]];carMatchLine=first;}
+      else if(m3){carMatch=[,m3[1],m3[2],m3[3]];carMatchLine=first;}
+    }
+  }
   if(!carMatch){
-    for(const ln of rawLines){
-      const tl=ln.trim();
+    for(let i=startIdx+1;i<rawLines.slice(1).length+1;i++){
+      const tl=rawLines[i].trim();
       if(!tl||CUSTOMERS.includes(tl))continue;
+      if(!/[車车頭头首趟]/.test(tl))continue;
       const m=tl.match(carNoRe());
-      if(m){carMatch=m;carMatchLine=tl;break;}
+      if(m){carMatch=m;carMatchLine=tl;carMatchIdx=i;break;}
     }
   }
   if(carMatch){
@@ -1895,7 +1918,9 @@ function cleanText(text){
         saveCarTabs();renderCarTabs();
       }
     }
-    const matchIdx=rawLines.findIndex(l=>l.trim()===carMatchLine);
+    const matchIdx=carMatchIdx;
+    // 车号行只当标签：首行车号→移除首行；中途关键字行→仅移除该行，其余照常解析
+    const kept=rawLines.slice();kept.splice(matchIdx,1);
     const idx=carMatchLine.indexOf(carNo);
     const before=carMatchLine.substring(0,idx).replace(/[（(][^）)]*[）)]/g,'').trim();
     if(before&&/^[\u4e00-\u9fff]+/.test(before)){
@@ -1903,12 +1928,12 @@ function cleanText(text){
       document.getElementById('carNoBar').style.display='block';
       document.getElementById('carNoText').textContent=carNo+'-'+carTrip;
       document.getElementById('carNoCustomer').textContent=carNoCustomer;
-      text=rawLines.slice(matchIdx>=0?matchIdx+1:1).join('\n');
+      text=kept.join('\n');
     }else{
       document.getElementById('carNoBar').style.display='block';
       document.getElementById('carNoText').textContent=carNo+'-'+carTrip;
       document.getElementById('carNoCustomer').textContent='';
-      text=rawLines.slice(matchIdx>=0?matchIdx+1:1).join('\n');
+      text=kept.join('\n');
     }
   }else{
 	    document.getElementById('carNoBar').style.display='none';
@@ -3330,6 +3355,7 @@ async function flushPendingUploads(){
   if(items.length===0)return;
   let synced=0;
   for(const rec of items){
+    if(!rec||rec.name==='__meta__')continue; // __meta__ 是电脑地址记录，不是待传文件（传了会在归档目录生成空文件并被删掉，后台同步从此拿不到电脑地址）
     try{
       const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000);
       const r=await fetch(base+'/upload?name='+encodeURIComponent(rec.name),{method:'POST',body:rec.blob,signal:ctl.signal});
@@ -3338,7 +3364,7 @@ async function flushPendingUploads(){
       else break;
     }catch(e){break;}
   }
-  const left=await idbAll();
+  const left=(await idbAll()).filter(r=>r&&r.name!=='__meta__'); // 剩余计数不含 __meta__，否则每次都会重新注册后台同步
   const st=document.getElementById('pcSyncStatus');
   if(st&&synced>0){st.textContent='⇪ 到家已补传 '+synced+' 个文件';st.style.display='';st.style.color='var(--green)';setTimeout(()=>{st.style.display='none';},4000);}
   if(left.length>0)registerFlush();
@@ -3425,6 +3451,9 @@ async function exportData(){
     for(const m of matchedItems){
       const r=m.product.row;rowQty[r]=(rowQty[r]||0)+m.qty;
     }
+    // 报关明细表只有 34 个产品行（第 3~36 行，第 37 行是合计）：超出部分会留在工作表2/3，但不会进报关明细表和合计
+    const mdOverflow=Object.keys(rowQty).length-34;
+    if(mdOverflow>0&&!confirm('⚠ 本车有 '+Object.keys(rowQty).length+' 个产品，报关明细表最多放 34 个：多出的 '+mdOverflow+' 个会留在工作表2/3，但不会出现在报关明细表和合计里。\n\n点「确定」继续导出，点「取消」返回处理（可拆成两车）。'))return;
     const now=new Date();
     const mm=(now.getMonth()+1).toString().padStart(2,'0');
     const dd=now.getDate().toString().padStart(2,'0');
@@ -3455,12 +3484,23 @@ async function exportData(){
         if(ws2r&&w3){
           const num=function(v){if(v&&typeof v==='object'){if('result' in v)v=v.result;else return NaN;}var n=Number(v);return isFinite(n)?n:NaN;};
           const pick=[];
-          for(let r=6;r<=216;r++){
+          // 产品区最后一行按模板实际取（模板已有产品在第 217~225 行；写死 216 会把它们漏出工作表3/报关明细表，
+          // 还会把模板 A1 的 FILTER 范围从 N225 改回 N216）
+          const lastRow=templateProducts.reduce((m,p)=>Math.max(m,p.row||0),216);
+          for(let r=6;r<=lastRow;r++){
             const row=ws2r.getRow(r);
             const jq=num(row.getCell(10).value);
             if(!(jq>0))continue;
             const f=num(row.getCell(6).value),g=num(row.getCell(7).value),h=num(row.getCell(8).value);
-            const I=g*(1+h),K=jq*f,LL=K+jq/2,M=jq*I,N=M+jq;
+            // 申报单价：工作表3 的 H 列就是工作表2 的 I 列。I 是常量时直接用（伟利兴两行的 G 是 =I-1 的反算式，
+            // 按 G×(1+H) 反推会错）；I 是公式（=G*(1+H)）时沿用 G×(1+H)。
+            const Ic=row.getCell(9).value,iv=(Ic===null||Ic===undefined||typeof Ic==='object')?NaN:num(Ic),I=isFinite(iv)?iv:g*(1+h),K=jq*f;
+            // 总毛重按 L 列公式的皮重算（多数是 K+J/2，个别产品是 K+J*0.4 / J*12.95 这类）
+            let LL=K+jq/2;
+            try{const lf=String(row.getCell(12).formula||'');
+              const mt=/^K\d+\+J\d+\*([\d.]+)$/.exec(lf),mo=/^J\d+\*([\d.]+)$/.exec(lf);
+              if(mt)LL=K+jq*parseFloat(mt[1]);else if(mo)LL=jq*parseFloat(mo[1]);}catch(_e){}
+            const M=jq*I,N=M+jq;
             pick.push({A:row.getCell(2).value,B:row.getCell(3).value,C:row.getCell(4).value,
                        D:num(row.getCell(5).value),E:f,F:g,G:h,H:I,I:jq,J:K,K:LL,L:M,M:N});
           }
@@ -3475,7 +3515,7 @@ async function exportData(){
               const cell=w3.getCell(rr,c+1);
               const val=d[keys[c]];
               if(rr===1&&c===0){
-                cell.value={formula:'_xlfn._xlws.FILTER(工作表2!B6:N216,工作表2!N6:N216>0,"")',
+                cell.value={formula:'_xlfn._xlws.FILTER(工作表2!B6:N'+lastRow+',工作表2!N6:N'+lastRow+'>0,"")',
                             result:val,ref:'A1:M'+pick.length,shareType:'array'};
               }else{
                 cell.value=(val===undefined?null:val);
@@ -3487,27 +3527,58 @@ async function exportData(){
           // （公式本体保留，Excel 打开仍重算；手机预览则直接看到数值）
           if(wmd){
             const rowOf=function(d,letter){return d?d[letter]:undefined;};
+            // 本表里不直接引用工作表3 的公式原先没有缓存值：不重算的预览（手机微信/网页）里毛重列、单价列是空的，
+            // 合计行停在模板遗留的 0。这里按公式原意用缓存值推算（与 Excel 重算结果一致）：
+            //   毛重 =IFERROR(H#+E#/2,"")=总净重+数量/2    单价 =IFERROR(L#/J#,"")=出口金额/总毛重    合计 =SUM(X3:X36)
+            const isNum=function(v){return typeof v==='number'&&isFinite(v);};
+            const colName=function(n){let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26);}return s;};
+            const rc={};   // rc[行号][列字母] = 本行写进缓存的值
+            // 写缓存时保留原来的共享公式关系（从属格继续指向主格），不把共享公式拆成散公式
+            const put=function(cell,old,fml,res){cell.value=old.sharedFormula?{sharedFormula:old.sharedFormula,result:res}:{formula:fml,shareType:old.shareType,ref:old.ref,result:res};};
+            // 毛重和合计是加减出来的，去掉 19.6+3.5=23.0999… 这类浮点尾巴（重量/金额最多 3~4 位小数；单价是除出来的，保留原值）
+            const r8=function(v){return Math.round(v*1e8)/1e8;};
             for(let i2=0;i2<Math.max(pick.length,34);i2++){
               const dr=i2+3;
               const d=pick[i2];
-              for(let cn=1;cn<=16;cn++){
+              rc[dr]={};
+              // 第一遍：直接引用工作表3 的格子；第二遍：引用本行其它格子的公式（要用第一遍的结果）
+              for(let pass=0;pass<2;pass++)for(let cn=1;cn<=16;cn++){
                 const cell=wmd.getCell(dr,cn);
                 const old=cell.value;
-                let fml=null;
-                if(old&&typeof old==='object'&&old.formula)fml=old.formula;
-                if(!fml){
-                  if(i2>=pick.length){cell.value=null;}
+                const isF=!!(old&&typeof old==='object'&&(old.formula||old.sharedFormula));
+                if(!isF){
+                  if(pass===0&&i2>=pick.length){cell.value=null;}
                   continue;
                 }
+                if(i2>=pick.length&&old.sharedFormula){if(pass===0){cell.value=null;}continue;}
+                const fml=old.formula||cell.formula;
                 // 解析 工作表3!X 引用
                 const mm=/工作表3!([A-Z]+)\d+/.exec(fml);
-                if(!mm){
-                  cell.value={formula:fml,result:(i2<pick.length?undefined:'')};
-                  if(i2>=pick.length)cell.value={formula:fml,result:''};
-                  continue;
+                if((pass===0)!==!!mm)continue;
+                if(mm){
+                  const val=(i2<pick.length)?rowOf(d,mm[1]):'';
+                  put(cell,old,fml,(val===undefined?'':val));
+                  rc[dr][colName(cn)]=cell.value.result;
+                }else{
+                  let rv=(i2<pick.length?undefined:'');
+                  if(/^IFERROR\(H\d+\+E\d+\/2,""\)$/.test(fml)){rv=(i2<pick.length&&isNum(rc[dr].H)&&isNum(rc[dr].E))?r8(rc[dr].H+rc[dr].E/2):'';}
+                  else if(/^IFERROR\(L\d+\/J\d+,""\)$/.test(fml)){rv=(i2<pick.length&&isNum(rc[dr].L)&&isNum(rc[dr].J)&&rc[dr].J!==0)?rc[dr].L/rc[dr].J:'';}
+                  put(cell,old,fml,rv);
+                  if(isNum(rv))rc[dr][colName(cn)]=rv;
                 }
-                const val=(i2<pick.length)?rowOf(d,mm[1]):'';
-                cell.value={formula:fml,result:(val===undefined?'':val)};
+              }
+            }
+            // 合计行 =SUM(X3:X36)：按上面各行的缓存值求和（空单元格/文本不计，与 SUM 一致）
+            for(let sr=37;sr<=Math.max(pick.length,34)+6;sr++){
+              for(let cn=1;cn<=16;cn++){
+                const cell=wmd.getCell(sr,cn);
+                const old=cell.value;
+                if(!old||typeof old!=='object'||!old.formula)continue;
+                const ms=/^SUM\(([A-Z]+)(\d+):\1(\d+)\)$/.exec(old.formula);
+                if(!ms)continue;
+                let sum=0;
+                for(let x=parseInt(ms[2],10);x<=parseInt(ms[3],10);x++){const v=rc[x]&&rc[x][ms[1]];if(isNum(v))sum+=v;}
+                cell.value={formula:old.formula,result:r8(sum)};
               }
             }
             console.log('[Spill] 报关明细表 缓存 '+pick.length+' 行');
@@ -3544,7 +3615,7 @@ async function exportData(){
       const u2=URL.createObjectURL(b2);const l2=document.createElement('a');
       l2.href=u2;l2.download=fileName;l2.click();URL.revokeObjectURL(u2);
     }
-    showResult('已下载: '+fileName+(window.__exceljsFailed?'（简化格式，部分样式可能丢失）':''),'导出成功');
+    showResult('已下载: '+fileName+(window.__exceljsFailed?'（简化格式，部分样式可能丢失）':'')+(mdOverflow>0?'（注意：产品数超过 34，报关明细表缺 '+mdOverflow+' 个）':''),'导出成功');
   }catch(e){
     alert('导出失败: '+e.message);
     console.error(e);
