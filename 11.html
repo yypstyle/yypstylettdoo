@@ -3675,7 +3675,7 @@ function nextOrder(){
 	const cc=document.getElementById('commonCarsInput');if(cc)cc.value=localStorage.getItem('commonCars')||'19,21,67';}
 	async function fetchServerTemplate(){
 	  try{
-	    var resp=await fetch('./template.xlsx');
+	    var resp=await fetch('./template.xlsx',{cache:'no-store'}); // 与 aliases 同款：绕过手机 10 分钟 HTTP 缓存，模板改价重开即生效
 	    if(!resp.ok)return;
 	    var buf=await resp.arrayBuffer();
 	    var bytes=new Uint8Array(buf);
