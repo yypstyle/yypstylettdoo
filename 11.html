@@ -712,7 +712,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<meta name="apple-mobile-web-app-title" content="报关生成器">
 	<link rel="apple-touch-icon" href="icon-192.png">
-		<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
+		<script src="./vendor/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
 <body>
 <h1>报关初稿生成器</h1>
 <div class="tabs-bar" id="carTabsBar"><button class="tabs-tab" onclick="switchCarTab(0)" ondblclick="renameCarTab(0,this)"><span class="tabs-dot edit"></span>19-1<span class="tabs-del" onclick="delCarTab(0,event)">×</span></button><button class="tabs-tab active" onclick="switchCarTab(1)" ondblclick="renameCarTab(1,this)"><span class="tabs-dot edit"></span>67-1<span class="tabs-del" onclick="delCarTab(1,event)">×</span></button><button class="tabs-tab" onclick="switchCarTab(2)" ondblclick="renameCarTab(2,this)"><span class="tabs-dot edit"></span>21-1<span class="tabs-del" onclick="delCarTab(2,event)">×</span></button><button class="tabs-add" onclick="addCarTab()">+</button></div>
@@ -1181,8 +1181,8 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
     </div>
   </div>
 </div>
-	<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" onerror="window.__jszipFailed=true;console.warn('jszip CDN failed, dynamic array restore disabled')"></script>
-	<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" onerror="window.__exceljsFailed=true;console.warn('exceljs CDN failed, using SheetJS fallback')"></script>
+	<script src="./vendor/jszip.min.js" onerror="window.__jszipFailed=true;console.warn('jszip CDN failed, dynamic array restore disabled')"></script>
+	<script src="./vendor/exceljs.min.js" onerror="window.__exceljsFailed=true;console.warn('exceljs CDN failed, using SheetJS fallback')"></script>
 <script>
 (function(){if(typeof CSS==='undefined'||typeof Promise==='undefined'){document.body.innerHTML='<div style="padding:40px;text-align:center;color:#fff;font-size:18px;background:#080c14;min-height:100vh;display:flex;align-items:center;justify-content:center"><div>请使用Chrome/Edge/Safari浏览器访问此页面</div></div>';}})();
 
@@ -3437,6 +3437,8 @@ async function restoreDynamicArray(buf){
 
 async function exportData(){
   if(matchedItems.length===0){alert('没有数据');return;}
+  // 防呆（2026-12-17 1207-21-2/67-2 简化格式事故）：Excel 组件没加载完整时降级导出会让 WPS 打开看不到数据
+  if(window.__exceljsFailed){if(!confirm('⚠ Excel 导出组件（CDN）本次没有加载成功，导出的将是简化格式（样式丢失、手机预览可能显示空白），且不可恢复。\n\n建议：点「取消」，彻底关闭 App 后在网络良好时重新打开再导出。\n点「确定」仍要用简化格式导出。'))return;}
   // 未匹配条目护栏：未匹配的产品不会写入模板 J 列，导出的表会缺行（2026-10-31 1030-21-1 案例复盘）
   if(unmatchedItems.length>0){
     const all=unmatchedItems.map(u=>'· '+(u.text||u.name||''));
