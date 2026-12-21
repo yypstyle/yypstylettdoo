@@ -836,6 +836,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 <div class="card" id="matchCard" style="display: block;">
   <div class="card-head"><span class="step">3</span><span>核对确认</span></div>
   <div class="stats" id="statsArea"><div class="stat">匹配<b>18</b></div><div class="stat">箱数<b>320</b></div><div class="stat">净重<b>1831.5</b></div><div class="stat">金额<b>¥26965.96</b></div></div>
+  <div id="freightBar" style="display:flex;align-items:center;gap:8px;margin:4px 0 6px;flex-wrap:wrap"><button class="btn btn-sm btn-secondary" onclick="openFreightModal()" id="btnFreight">💰 运费分摊</button><span id="freightSummary" style="font-size:12px;color:var(--text-sec)"></span></div>
   <div id="diffPanel" style="display: block; margin: 8px 0px; font-size: 12px; max-height: 200px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px;">
     <div style="font-weight:500;margin-bottom:6px;color:var(--text-secondary)">原文 → 清洗后</div>
     <div id="diffContent"><div style="font-size:11px;color:var(--text-tertiary);margin-bottom:4px">原文 <b>28</b> 行 → 清洗后 <b>26</b> 行</div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">1.</span> <span style="color:var(--pastel-green-text)">CH23 41箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">2.</span> <span style="color:var(--pastel-green-text)">DG11 28箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">3.</span> <span style="color:var(--pastel-green-text)">250热杯 10箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">4.</span> <span style="color:var(--pastel-green-text)">H盖 50箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">5.</span> <span style="color:var(--pastel-green-text)">12啡紙碗 10箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">6.</span> <span style="color:var(--pastel-green-text)">16蓋 5箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">7.</span> <span style="color:var(--pastel-green-text)">HS1安杯 10箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">8.</span> <span style="color:var(--pastel-green-text)">HS2安杯 10箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">9.</span> <span style="color:var(--pastel-green-text)">HS1500美透 5箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">10.</span> <span style="color:var(--pastel-green-text)">HS2000美透 5箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">11.</span> <span style="color:var(--pastel-green-text)">600樽 15箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">12.</span> <span style="color:var(--pastel-green-text)">1813黑碟加厚100裝 5箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">13.</span> <span style="color:var(--pastel-green-text)">28mm内格 9箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">14.</span> <span style="color:var(--pastel-green-text)">12 X197四紙包 10箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">15.</span> <span style="color:var(--pastel-green-text)">12 X197四散 10箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">16.</span> <span style="color:var(--pastel-green-text)">6 X197四散 43箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">17.</span> <span style="color:var(--pastel-green-text)">6 X197四紙包 10箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">18.</span> <span style="color:var(--pastel-green-text)">7 X197四散 20箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">19.</span> <span style="color:var(--pastel-green-text)">X04 15箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">20.</span> <span style="color:var(--pastel-green-text)">CH23 44箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">21.</span> <span style="color:var(--pastel-green-text)">CH18 15箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">22.</span> <span style="color:var(--pastel-green-text)">X23 10箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">23.</span> <span style="color:var(--pastel-green-text)">G50 5箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">24.</span> <span style="color:var(--pastel-green-text)">X66 5箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">25.</span> <span style="color:var(--pastel-green-text)">1000美透 30箱</span></div><div style="padding:2px 4px;margin:1px 0;border-radius:3px"><span style="color:var(--text-tertiary);font-family:var(--mono);font-size:10px">26.</span> <span style="color:var(--pastel-green-text)">1000美黑 50箱</span></div></div>
@@ -1165,6 +1166,29 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
       <button class="btn btn-sm btn-primary" onclick="saveCheckCarImage()">⬇ 保存到本地</button>
       <button class="btn btn-sm btn-secondary" onclick="shareCheckCarImage()">📤 发微信</button>
       <button class="btn btn-sm btn-ghost" onclick="closeCheckCarPreview()">返回</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="freightModal" style="display:none">
+  <div class="modal" style="max-width:96vw">
+    <h3>💰 运费分摊（仅本车，不改模板）</h3>
+    <div style="display:flex;gap:8px;align-items:center;margin:8px 0">
+      <span style="white-space:nowrap;font-size:13px;font-weight:600">运费金额</span>
+      <input type="number" id="frAmount" step="0.01" min="0" class="w-inp" style="flex:1" oninput="updateFreightFoot()" placeholder="例：300">
+      <span style="white-space:nowrap;font-size:12px;color:var(--text-sec)">元</span>
+    </div>
+    <div id="frModes" style="font-size:12.5px;margin:6px 0;display:flex;gap:10px;flex-wrap:wrap">
+      <label><input type="radio" name="frMode" value="product" onchange="renderFreightTable()"> 按产品平均</label>
+      <label><input type="radio" name="frMode" value="qty" onchange="renderFreightTable()"> 按箱数平均</label>
+      <label><input type="radio" name="frMode" value="amount" onchange="renderFreightTable()"> 按金额比例</label>
+      <label><input type="radio" name="frMode" value="manual" onchange="renderFreightTable()"> 手动填写</label>
+    </div>
+    <div id="frTable" style="max-height:38vh;overflow-y:auto;font-size:12px"></div>
+    <div id="frFoot" style="font-size:12.5px;margin:6px 0;line-height:1.6"></div>
+    <div class="btn-row">
+      <button class="btn btn-sm btn-primary" onclick="applyFreightFromModal()">应用分摊</button>
+      <button class="btn btn-sm btn-ghost" onclick="clearFreight()">清除运费</button>
+      <button class="btn btn-sm btn-ghost" onclick="closeFreightModal()">取消</button>
     </div>
   </div>
 </div>
@@ -1528,7 +1552,7 @@ function initCarTabs(){
   const saved=localStorage.getItem('v61car_tabs');
   if(saved){try{tabs=JSON.parse(saved)}catch(e){tabs=[]}}
   if(tabs.length===0){tabs.push({name:'车次 A',st:'new',txt:'',carNo:'',carTrip:0,cust:'',m:[],u:[],e:[],manual:[],img:''})}
-  for(const t of tabs){t.m=t.m||[];t.u=t.u||[];t.e=t.e||[];t.manual=t.manual||[];t.carNo=t.carNo||'';t.carTrip=t.carTrip||0;t.cust=t.cust||'';t.txt=t.txt||'';t.img=t.img||'';if(!t.st)t.st='new'}
+  for(const t of tabs){t.m=t.m||[];t.u=t.u||[];t.e=t.e||[];t.manual=t.manual||[];t.carNo=t.carNo||'';t.carTrip=t.carTrip||0;t.cust=t.cust||'';t.txt=t.txt||'';t.img=t.img||'';t.freight=t.freight||null;if(!t.st)t.st='new'}
   // 恢复上次激活的车次序号（越界回退 0），并把该次数据还原到界面
   const si=parseInt(localStorage.getItem('v61car_idx'));
   currentTabIdx=(si>=0&&si<tabs.length)?si:0;
@@ -1543,7 +1567,7 @@ function saveCarState(){
 	  t.m=JSON.parse(JSON.stringify(matchedItems));
 	  t.u=JSON.parse(JSON.stringify(unmatchedItems));
 	  t.e=JSON.parse(JSON.stringify(excludedItems));
-	  t.manual=JSON.parse(JSON.stringify(manualItems));
+	  t.manual=JSON.parse(JSON.stringify(manualItems));t.freight=freightCfg?JSON.parse(JSON.stringify(freightCfg)):null;
 	  // imgBase64 不存入车次状态（省 localStorage 空间）
   t.st=t.m.length>0||t.txt?'edit':'new';
   saveCarTabs();renderCarTabs();
@@ -1553,7 +1577,7 @@ function loadCarState(){
   const t=tabs[currentTabIdx];if(!t)return;
   carNo=t.carNo||'';carTrip=t.carTrip||0;carNoCustomer=t.cust||'';
   matchedItems=t.m||[];unmatchedItems=t.u||[];excludedItems=t.e||[];
-	  manualItems=t.manual||[];
+	  manualItems=t.manual||[];freightCfg=t.freight||null;
 	  // imgBase64 不再从车次恢复（每次拍照独立）
   document.getElementById('inputText').value=t.txt||'';
   if(carNo){
@@ -1597,7 +1621,7 @@ function clearAllCarTabs(){
   }
   if(!confirm('⚠ 确定清空所有车次？\n将只保留一个空车次，所有已录入数据将删除，不可恢复！'))return;
   tabs=[{name:'车次 A',st:'new',txt:'',carNo:'',carTrip:0,cust:'',m:[],u:[],e:[],manual:[],img:''}];
-  currentTabIdx=0;
+  currentTabIdx=0;freightCfg=null;
   saveCarTabs();loadCarState();renderCarTabs();
   document.getElementById('resultCard').style.display='none';
   document.getElementById('diffPanel').style.display='none';
@@ -1838,6 +1862,7 @@ function parseText(){
     const cleaned=cleanText(text);
     // 不覆写textarea！保持原文，避免二次清洗丢失行数
     processMatch(cleaned);
+    if(freightCfg){reapplyFreightAfterParse();renderMatch(matchedItems,unmatchedItems,excludedItems);saveCarState();}
     showDiff(rawLines,cleaned.filter(l=>l.trim()));
   }catch(e){console.error('parse error',e);alert('装车单解析出错：'+e.message);}
   btn.disabled=false;btn.textContent='解析装车单';
@@ -2317,6 +2342,7 @@ function switchSupplier(idx,supplierName){
   const tp=templateProducts.find(p=>p.name===m.product.name&&p.supplier===supplierName);
   if(!tp)return;
   m.product=tp; // 替换整个产品对象
+  if(freightCfg){recalcFreight();saveCarState();}
   renderMatch(matchedItems,unmatchedItems,excludedItems);
 }
 
@@ -2324,14 +2350,14 @@ function renderMatch(matched,unmatched,excluded){
   document.getElementById('matchCard').style.display='block';
   const stats=document.getElementById('statsArea');
   let tBoxes=0,tNet=0,tPrice=0;
-  for(const m of matched){tBoxes+=m.qty;tNet+=(m.product.netWeight||0)*m.qty;tPrice+=((m.product.price||0)+1)*m.qty;} // 价格+1: 报关申报价格 = 模板单价 + 1元/箱
+  for(const m of matched){tBoxes+=m.qty;tNet+=(m.product.netWeight||0)*m.qty;tPrice+=(effPrice(m)+1)*m.qty;} // 价格+1: 报关申报价格 = 模板单价 + 1元/箱
   stats.innerHTML=`<div class="stat">匹配<b>${matched.length}</b></div><div class="stat">箱数<b>${tBoxes}</b></div><div class="stat">净重<b>${tNet.toFixed(1)}</b></div><div class="stat">金额<b>¥${tPrice.toFixed(2)}</b></div>`;
   let html='<div class="edit-row header"><span class="name">装车单名 → 模板产品名</span><span class="qty">数量</span><span class="supplier">供应商</span><span class="status"></span><span class="del-btn"></span></div>';
   let seq=1,idx=0;
   for(const m of matched){
     const brand=getBrand(m.product.name,m.product.supplier,m.product.row);
     html+=`<div class="edit-row">
-      <span class="name">${seq++}. <span style="color:var(--text-tertiary);font-weight:normal">${escHtml(m.raw)}</span> → ${escHtml(m.product.name)}</span>
+      <span class="name">${seq++}. <span style="color:var(--text-tertiary);font-weight:normal">${escHtml(m.raw)}</span> → ${escHtml(m.product.name)}${m.priceOverride!=null?' <span style="font-size:10px;background:#ffe4ec;color:#c2185b;border-radius:4px;padding:1px 4px;white-space:nowrap">运+'+String((m.priceOverride-(m.product.price||0)).toFixed(3)).replace(/0+$/,'').replace(/\.$/,'')+'/箱</span>':''}</span>
       <span class="qty"><input type="number" value="${m.qty}" min="1" onchange="updateQty(${idx},this.value)"></span>
       <span class="supplier">${renderSupplier(m,idx)}</span>
       <span class="status"><span class="status-dot status-dot-ok"></span></span>
@@ -2355,6 +2381,7 @@ function renderMatch(matched,unmatched,excluded){
     html+='</div>';
   }
   document.getElementById('editList').innerHTML=html;
+  updateFreightSummary();
 }
 // 供应商显示短名（下拉框宽度有限，切换仍用全名）
 const SUPPLIER_SHORT={
@@ -2379,14 +2406,195 @@ function renderSupplier(m,idx){
   return `<select style="font-size:12px;font-family:var(--mono);background:#fff8f3;color:var(--text);border:2px solid #ff9bbb;border-radius:8px;padding:4px 6px;max-width:100%;font-weight:600" onchange="switchSupplier(${idx},this.value)">${opts}</select>`;
 }
 
-function updateQty(idx,v){if(matchedItems[idx])matchedItems[idx].qty=Math.max(1,parseInt(v)||1);updateStats(matchedItems);}
+function updateQty(idx,v){if(matchedItems[idx])matchedItems[idx].qty=Math.max(1,parseInt(v)||1);if(freightCfg){recalcFreight();saveCarState();}updateStats(matchedItems);updateFreightSummary();}
 function updateStats(matched){
   const stats=document.getElementById('statsArea');
   let tBoxes=0,tNet=0,tPrice=0;
-  for(const m of matched){tBoxes+=m.qty;tNet+=(m.product.netWeight||0)*m.qty;tPrice+=((m.product.price||0)+1)*m.qty;} // 价格+1: 报关申报价格 = 模板单价 + 1元/箱
+  for(const m of matched){tBoxes+=m.qty;tNet+=(m.product.netWeight||0)*m.qty;tPrice+=(effPrice(m)+1)*m.qty;} // 价格+1: 报关申报价格 = 模板单价 + 1元/箱
   stats.innerHTML=`<div class="stat">匹配<b>${matched.length}</b></div><div class="stat">箱数<b>${tBoxes}</b></div><div class="stat">净重<b>${tNet.toFixed(1)}</b></div><div class="stat">金额<b>¥${tPrice.toFixed(2)}</b></div>`;
 }
-function delRow(idx){if(idx>=0&&idx<matchedItems.length){matchedItems.splice(idx,1);renderMatch(matchedItems,unmatchedItems,excludedItems);}}
+function delRow(idx){if(idx>=0&&idx<matchedItems.length){matchedItems.splice(idx,1);if(freightCfg){recalcFreight();saveCarState();}renderMatch(matchedItems,unmatchedItems,excludedItems);}}
+
+// ===== 2026-12-21 运费分摊（仅本车；不改模板）=====
+// freightCfg: {amount, mode:'product'|'qty'|'amount'|'manual', partRows:[row,...], manual:{row:amount}}
+let freightCfg=null;
+let frPart={};      // 弹窗中勾选状态 row -> bool
+let frManual={};    // 弹窗中手动分摊额 row -> amount
+function effPrice(m){return (m&&m.priceOverride!=null)?m.priceOverride:(m&&m.product?(m.product.price||0):0);}
+function frRound3(x){return Math.round(x*1000)/1000;}
+function freightRows(){
+  const map=new Map();
+  for(const m of matchedItems){
+    const r=m.product.row;
+    let g=map.get(r);
+    if(!g){g={row:r,name:m.product.name,qty:0,base:m.product.price||0};map.set(r,g);}
+    g.qty+=m.qty;
+  }
+  return Array.from(map.values());
+}
+function computeFreightShares(cfg,rows){
+  const amount=Number(cfg.amount)||0;
+  const part=rows.filter(r=>cfg.partRows.indexOf(r.row)>=0&&r.qty>0);
+  const out={};
+  if(part.length===0||amount===0)return out;
+  if(cfg.mode==='qty'){
+    const totQty=part.reduce((s,r)=>s+r.qty,0);
+    part.forEach(r=>{out[r.row]=amount*r.qty/totQty;});
+  }else if(cfg.mode==='amount'){
+    const tot=part.reduce((s,r)=>s+(r.base+1)*r.qty,0);
+    part.forEach(r=>{out[r.row]=tot>0?amount*((r.base+1)*r.qty)/tot:amount/part.length;});
+  }else if(cfg.mode==='manual'){
+    part.forEach(r=>{out[r.row]=Number((cfg.manual||{})[r.row]||0);});
+  }else{
+    const share=amount/part.length;
+    part.forEach(r=>{out[r.row]=share;});
+  }
+  return out;
+}
+function calcFreightPlan(cfg){
+  const rows=freightRows();
+  const shares=computeFreightShares(cfg,rows);
+  const plan=[];let baseTotal=0;
+  for(const r of rows){
+    const share=shares[r.row]||0;
+    const baseAmt=(r.base+1)*r.qty;
+    baseTotal+=baseAmt;
+    const newPrice=share>0?frRound3(r.base+share/r.qty):r.base;
+    plan.push({row:r.row,name:r.name,qty:r.qty,base:r.base,share,newPrice,newAmt:(newPrice+1)*r.qty,baseAmt});
+  }
+  const target=baseTotal+(Number(cfg.amount)||0);
+  let grandTotal=plan.reduce((s,p)=>s+p.newAmt,0);
+  let diff=target-grandTotal;
+  if(Math.abs(diff)>=0.0005){
+    // 尾差修正：选箱数最小的参与产品（3位小数下粒度最小），迭代到 |差|<0.005 元
+    const cand=plan.filter(p=>p.share>0&&p.qty>0).sort((a,b)=>a.qty-b.qty||b.newAmt-a.newAmt);
+    if(cand.length){
+      for(let k=0;k<4;k++){
+        const n=cand[Math.min(k,cand.length-1)];
+        n.newPrice=frRound3(n.newPrice+diff/n.qty);
+        n.newAmt=(n.newPrice+1)*n.qty;
+        grandTotal=plan.reduce((s,p)=>s+p.newAmt,0);
+        diff=target-grandTotal;
+        if(Math.abs(diff)<0.005)break;
+      }
+    }
+  }
+  return {plan,baseTotal,grandTotal,target,diff};
+}
+function applyFreightPlanToItems(){
+  if(!freightCfg){for(const m of matchedItems)delete m.priceOverride;return null;}
+  const res=calcFreightPlan(freightCfg);
+  const byRow={};res.plan.forEach(p=>{byRow[p.row]=p;});
+  for(const m of matchedItems){
+    const p=byRow[m.product.row];
+    if(p&&p.share>0)m.priceOverride=p.newPrice;else delete m.priceOverride;
+  }
+  return res;
+}
+function recalcFreight(){if(freightCfg)applyFreightPlanToItems();}
+function reapplyFreightAfterParse(){
+  if(!freightCfg)return;
+  const rows=freightRows();const have=rows.map(r=>r.row);
+  let pr=(freightCfg.partRows||[]).filter(r=>have.indexOf(r)>=0);
+  if(pr.length===0)pr=have.slice();
+  freightCfg.partRows=pr;
+  applyFreightPlanToItems();
+}
+function freightModeVal(){const el=document.querySelector('input[name="frMode"]:checked');return el?el.value:'product';}
+function frToggleRow(row,checked){frPart[row]=!!checked;updateFreightFoot();}
+function openFreightModal(){
+  if(matchedItems.length===0){alert('没有匹配数据');return;}
+  document.getElementById('freightModal').style.display='flex';
+  document.getElementById('frAmount').value=freightCfg?freightCfg.amount:'';
+  const mode=freightCfg?freightCfg.mode:'product';
+  document.querySelectorAll('input[name="frMode"]').forEach(r=>{r.checked=(r.value===mode);});
+  frPart={};frManual={};
+  const rows=freightRows();
+  rows.forEach(r=>{frPart[r.row]=!(freightCfg&&freightCfg.partRows&&freightCfg.partRows.indexOf(r.row)<0);});
+  if(freightCfg&&freightCfg.mode==='manual'&&freightCfg.manual)frManual=Object.assign({},freightCfg.manual);
+  renderFreightTable();
+}
+function closeFreightModal(){document.getElementById('freightModal').style.display='none';}
+function collectFreightCfgFromModal(){
+  const amount=parseFloat(document.getElementById('frAmount').value)||0;
+  const mode=freightModeVal();
+  const rows=freightRows();
+  const partRows=rows.filter(r=>frPart[r.row]).map(r=>r.row);
+  return {amount,mode,partRows,manual:mode==='manual'?Object.assign({},frManual):{}};
+}
+function renderFreightTable(){
+  const mode=freightModeVal();
+  const rows=freightRows();
+  if(mode==='manual'&&(!freightCfg||freightCfg.mode!=='manual')&&Object.keys(frManual).length===0){
+    const amt=parseFloat(document.getElementById('frAmount').value)||0;
+    const part=rows.filter(r=>frPart[r.row]);
+    if(part.length&&amt)part.forEach(r=>{frManual[r.row]=Math.round(amt/part.length*100)/100;});
+  }
+  const grid='display:grid;grid-template-columns:22px 1.35fr 38px 54px 62px 56px 56px 70px;gap:2px;font-size:11.5px;align-items:center;padding:2px 0;border-bottom:1px dashed #f2f2f2';
+  let h='<div style="'+grid+';border-bottom:1px solid #eee;color:var(--text-tri)"><span></span><span>产品</span><span>箱数</span><span>原申报价</span><span>分摊额</span><span>+每箱</span><span>摊后价</span><span style="text-align:right">摊后金额</span></div>';
+  for(const r of rows){
+    h+='<div style="'+grid+'">'
+      +'<span><input type="checkbox" '+(frPart[r.row]?'checked':'')+' onchange="frToggleRow('+r.row+',this.checked)"></span>'
+      +'<span>'+escHtml(r.name)+'</span><span>'+r.qty+'</span><span>'+r.base+'</span>'
+      +(mode==='manual'
+        ?'<span><input type="number" step="0.01" style="width:58px;font-size:11px;padding:1px 2px;border:1px solid #ffb3cc;border-radius:4px" value="'+(frManual[r.row]!==undefined?frManual[r.row]:'')+'" oninput="frManual['+r.row+']=parseFloat(this.value)||0;updateFreightFoot()"></span>'
+        :'<span id="frShare_'+r.row+'"></span>')
+      +'<span id="frAdd_'+r.row+'"></span><span id="frNew_'+r.row+'"></span><span id="frAmt_'+r.row+'" style="text-align:right"></span></div>';
+  }
+  document.getElementById('frTable').innerHTML=h;
+  updateFreightFoot();
+}
+function updateFreightFoot(){
+  const cfg=collectFreightCfgFromModal();
+  const res=calcFreightPlan(cfg);
+  for(const p of res.plan){
+    const elS=document.getElementById('frShare_'+p.row),elA=document.getElementById('frAdd_'+p.row),elN=document.getElementById('frNew_'+p.row),elT=document.getElementById('frAmt_'+p.row);
+    if(elS)elS.textContent=p.share>0?('¥'+p.share.toFixed(2)):'—';
+    if(elA)elA.textContent=p.share>0?('+'+(p.newPrice-p.base).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')):'—';
+    if(elN)elN.textContent=String(p.share>0?p.newPrice:p.base);
+    if(elT)elT.innerHTML=p.share>0?('<b>¥'+p.newAmt.toFixed(2)+'</b>'):('¥'+p.baseAmt.toFixed(2));
+  }
+  const ok=Math.abs(res.diff)<0.005;
+  document.getElementById('frFoot').innerHTML=
+    '原合计 <b>¥'+res.baseTotal.toFixed(2)+'</b> + 运费 <b>¥'+(Number(cfg.amount)||0).toFixed(2)+'</b> = 目标 <b>¥'+res.target.toFixed(2)+'</b><br>'
+    +'分摊后合计 <b>¥'+res.grandTotal.toFixed(2)+'</b> '+(ok?'<span style="color:#1a7f37">（差 ¥0.00 ✓）</span>':'<span style="color:#c00">（差 ¥'+res.diff.toFixed(2)+'，请检查勾选/手填）</span>');
+}
+function applyFreightFromModal(){
+  const cfg=collectFreightCfgFromModal();
+  if(!(cfg.amount>0)){alert('请填写运费金额（大于 0）');return;}
+  if(cfg.partRows.length===0){alert('至少要勾选一个参与分摊的产品');return;}
+  if(cfg.mode==='manual'){
+    const s=Object.values(cfg.manual).reduce((a,b)=>a+(Number(b)||0),0);
+    if(Math.abs(s-cfg.amount)>0.02){
+      if(!confirm('手动分摊合计 ¥'+s.toFixed(2)+' 与运费 ¥'+cfg.amount.toFixed(2)+' 不一致，仍要应用？'))return;
+    }
+  }
+  freightCfg=cfg;
+  applyFreightPlanToItems();
+  closeFreightModal();
+  renderMatch(matchedItems,unmatchedItems,excludedItems);
+  saveCarState();
+}
+function clearFreight(){
+  freightCfg=null;
+  for(const m of matchedItems)delete m.priceOverride;
+  closeFreightModal();
+  renderMatch(matchedItems,unmatchedItems,excludedItems);
+  saveCarState();
+}
+function updateFreightSummary(){
+  const el=document.getElementById('freightSummary'),btn=document.getElementById('btnFreight');
+  if(!el||!btn)return;
+  if(freightCfg&&freightCfg.amount>0){
+    const res=calcFreightPlan(freightCfg);
+    btn.textContent='✎ 运费 ¥'+freightCfg.amount.toFixed(2)+' 已分摊';
+    el.innerHTML='已摊入 '+freightCfg.partRows.length+' 个产品 · 摊后合计 <b>¥'+res.grandTotal.toFixed(2)+'</b>（模板未改，仅本车）';
+  }else{
+    btn.textContent='💰 运费分摊';
+    el.textContent='';
+  }
+}
+
 let prodListDirty=true;
 function showAdd(){
   const dl=document.getElementById('prodList');
@@ -2401,6 +2609,7 @@ function confirmAdd(){
   const p=templateProducts.find(x=>x.name===n);
   if(!p){alert('模板中找不到该产品：'+n);return;}
   matchedItems.push({product:p,qty:q,raw:n});
+  if(freightCfg)recalcFreight();
   renderMatch(matchedItems,unmatchedItems,excludedItems);
   document.getElementById('addName').value='';document.getElementById('addQty').value='';
   closeAdd();
@@ -2922,7 +3131,7 @@ function getGroupSnapshot(){
     const tQty=g.items.reduce((s,i)=>s+i.qty,0);
     const tNet=g.items.reduce((s,i)=>s+(i.product.netWeight||0)*i.qty,0);
     const tGross=g.items.reduce((s,i)=>s+grossOf(i.product,i.qty),0);
-    const tPrice=g.items.reduce((s,i)=>s+((i.product.price||0)+1)*i.qty,0);
+    const tPrice=g.items.reduce((s,i)=>s+(effPrice(i)+1)*i.qty,0);
     return {key:g.key,variety:g.variety,origin:g.origin,brand:g.brand,tQty,tNet,tGross,tPrice};
   });
 }
@@ -2941,6 +3150,7 @@ function applyWeight(){
       matchedItems[x.idx].qty=x.oldQty+x.delta;
     }
   }
+  if(freightCfg)recalcFreight(); // 箱数变了→运费按新箱数重算平摊
   // 获取调整后快照
   const afterSnapshot=getGroupSnapshot();
   renderMatch(matchedItems,unmatchedItems,excludedItems);
@@ -2952,7 +3162,7 @@ function applyWeight(){
   sorted.forEach((g,i)=>{
     const tQty=g.items.reduce((s,x)=>s+x.qty,0);
     const tNet=g.items.reduce((s,x)=>s+(x.product.netWeight||0)*x.qty,0);
-    const tPrice=g.items.reduce((s,x)=>s+((x.product.price||0)+1)*x.qty,0);
+    const tPrice=g.items.reduce((s,x)=>s+(effPrice(x)+1)*x.qty,0);
     afterMap[g.origin+'|'+g.variety+'|'+(g.brand||'')]={no:i+1,tQty,tNet,tPrice};
   });
   const changed=[];
@@ -3061,7 +3271,7 @@ function _doGenWechat(car,sorted){
     const tQty=g.items.reduce((s,i)=>s+i.qty,0);
     const tNet=g.items.reduce((s,i)=>s+(i.product.netWeight||0)*i.qty,0);
     const tGross=g.items.reduce((s,i)=>s+grossOf(i.product,i.qty),0);
-    const tPrice=g.items.reduce((s,i)=>s+((i.product.price||0)+1)*i.qty,0); // 价格+1: 报关申报价格 = 模板单价 + 1元/箱
+    const tPrice=g.items.reduce((s,i)=>s+(effPrice(i)+1)*i.qty,0); // 价格+1: 报关申报价格 = 模板单价 + 1元/箱
     const uniqueRows=new Set(g.items.map(i=>i.product.row));
     const itemCnt=uniqueRows.size;
     const cntStrVal=cntStr(itemCnt);
@@ -3077,7 +3287,7 @@ function _doGenWechat(car,sorted){
   }
   const tBoxes=matchedItems.reduce((s,i)=>s+i.qty,0);
   const tNetAll=matchedItems.reduce((s,i)=>s+(i.product.netWeight||0)*i.qty,0);
-  const tPriceAll=matchedItems.reduce((s,i)=>s+((i.product.price||0)+1)*i.qty,0);
+  const tPriceAll=matchedItems.reduce((s,i)=>s+(effPrice(i)+1)*i.qty,0);
   msg+=`總數量${tBoxes}箱\n總淨重${tNetAll.toFixed(2)}kg\n總價錢¥${tPriceAll.toFixed(2)}`;
   return msg;
 }
@@ -3113,7 +3323,7 @@ function calcCheckBaseline(){
     let r=merged.get(key);
     if(!r){
       r={idx:i,name:m.product.name,supplier:m.product.supplier,variety:m.product.variety,
-         qty:0,net:0,gross:0,adj:0,finalGross:0,row:m.product.row,price:m.product.price||0,amount:0};
+         qty:0,net:0,gross:0,adj:0,finalGross:0,row:m.product.row,price:effPrice(m),amount:0};
       merged.set(key,r);rows.push(r);
     }
     r.qty+=m.qty;r.net+=nw*m.qty;r.gross+=nw*m.qty+m.qty/2;
@@ -3224,7 +3434,7 @@ function drawCheckCarTable(plan){
     const m=matchedItems[r.idx];
     const grp=m?(gmap.get(m)||0):0;
     return {seq:grp,name:r.name,variety:r.variety,qty:r.qty,net:r.net,gross:r.finalGross,
-            amount:(typeof r.amount==='number')?r.amount:(m?(((m.product.price||0)+1)*m.qty):0)};
+            amount:(typeof r.amount==='number')?r.amount:(m?((effPrice(m)+1)*m.qty):0)};
   });
   const cols=[
     {k:'seq',t:'序号',w:70,align:'center'},
@@ -3456,6 +3666,9 @@ async function exportData(){
     for(const m of matchedItems){
       const r=m.product.row;rowQty[r]=(rowQty[r]||0)+m.qty;
     }
+    // 运费分摊覆盖（仅本车导出件，不改模板）：模板行 -> 摊后申报单价
+    const rowPrice={};
+    for(const m of matchedItems){if(m&&m.priceOverride!=null)rowPrice[m.product.row]=m.priceOverride;}
     // 报关明细表只有 34 个产品行（第 3~36 行，第 37 行是合计）：超出部分会留在工作表2/3，但不会进报关明细表和合计
     const mdOverflow=Object.keys(rowQty).length-34;
     if(mdOverflow>0&&!confirm('⚠ 本车有 '+Object.keys(rowQty).length+' 个产品，报关明细表最多放 34 个：多出的 '+mdOverflow+' 个会留在工作表2/3，但不会出现在报关明细表和合计里。\n\n点「确定」继续导出，点「取消」返回处理（可拆成两车）。'))return;
@@ -3479,6 +3692,9 @@ async function exportData(){
       for(const [row,qty] of Object.entries(rowQty)){
         ws.getCell(parseInt(row),10).value=qty;
       }
+      for(const [row,pr] of Object.entries(rowPrice)){
+        ws.getCell(parseInt(row),9).value=pr; // 运费分摊后的申报单价（仅本导出件）
+      }
       // ===== 把 FILTER 结果算出来写进缓存 =====
       // 手机微信/网页预览不重算公式，只显示文件里存的缓存值。模板只存了 1 行旧缓存，
       // 所以这里算出本车真实的匹配行，连同 I/K/L/M/N 一起写成值。
@@ -3496,10 +3712,12 @@ async function exportData(){
             const row=ws2r.getRow(r);
             const jq=num(row.getCell(10).value);
             if(!(jq>0))continue;
-            const f=num(row.getCell(6).value),g=num(row.getCell(7).value),h=num(row.getCell(8).value);
+            const f=num(row.getCell(6).value),g0=num(row.getCell(7).value),h=num(row.getCell(8).value);
+            let g=g0;
             // 申报单价：工作表3 的 H 列就是工作表2 的 I 列。I 是常量时直接用（伟利兴两行的 G 是 =I-1 的反算式，
             // 按 G×(1+H) 反推会错）；I 是公式（=G*(1+H)）时沿用 G×(1+H)。
-            const Ic=row.getCell(9).value,iv=(Ic===null||Ic===undefined||typeof Ic==='object')?NaN:num(Ic),I=isFinite(iv)?iv:g*(1+h),K=jq*f;
+            const Ic=row.getCell(9).value,iv=(Ic===null||Ic===undefined||typeof Ic==='object')?NaN:num(Ic),I=isFinite(iv)?iv:g0*(1+h),K=jq*f;
+            if(rowPrice[r]!=null&&isFinite(iv)){const gf=String(row.getCell(7).formula||'').replace(/\s+/g,'');if(gf==='I'+r+'/(1+H'+r+')')g=iv/(1+h);else if(gf==='I'+r+'-1')g=iv-1;}
             // 总毛重按 L 列公式的皮重算（多数是 K+J/2，个别产品是 K+J*0.4 / J*12.95 这类）
             let LL=K+jq/2;
             try{const lf=String(row.getCell(12).formula||'');
@@ -3607,6 +3825,9 @@ async function exportData(){
       }
       for(const [row,qty] of Object.entries(rowQty)){
         XLSX.utils.sheet_add_aoa(ws2,[[qty]],{origin:XLSX.utils.encode_cell({c:9,r:parseInt(row)-1})});
+      }
+      for(const [row,pr] of Object.entries(rowPrice)){
+        ws2[XLSX.utils.encode_cell({c:8,r:parseInt(row)-1})]={t:'n',v:pr};
       }
       wb2.Sheets['工作表2']=ws2;
       // SheetJS 写出不支持 calcPr（实测 Workbook.CalcPr 会被丢弃），
