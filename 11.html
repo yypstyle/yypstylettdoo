@@ -1170,27 +1170,36 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
   </div>
 </div>
 <div class="modal-overlay" id="freightModal" style="display:none">
-  <div class="modal" style="max-width:96vw">
-    <h3>💰 运费分摊（仅本车，不改模板）</h3>
-    <div style="display:flex;gap:8px;align-items:center;margin:8px 0">
+  <div class="modal" style="max-width:420px;padding:14px 14px 12px">
+    <style>
+      #freightModal input[type=radio],#freightModal input[type=checkbox]{margin:0;padding:0;width:16px;height:16px;flex:none;vertical-align:middle;accent-color:#ff6f9c}
+      #freightModal .fr-lbl{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12.5px;line-height:1.2;margin:0;padding:2px 0}
+      #freightModal .fr-num{margin:0;padding:0 8px;height:34px;min-height:34px;font-size:13px}
+      #freightModal .fr-mini{padding:4px 9px;font-size:12px;line-height:1.2}
+      #freightModal .fr-head{display:grid;grid-template-columns:22px minmax(0,1fr) 30px 50px 74px;column-gap:6px;font-size:10.5px;color:var(--text-tertiary);padding:2px 0 4px;border-bottom:1px solid #f0e0d6}
+      #freightModal .fr-row{display:grid;grid-template-columns:22px minmax(0,1fr) 30px 50px 74px;column-gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed #f2e2d8}
+      #freightModal .fr-manual-inp{margin:0;padding:0 3px;width:46px;height:20px;min-height:20px;font-size:11px;border:1px solid #ffb3cc;border-radius:4px}
+    </style>
+    <h3 style="margin-bottom:10px">💰 运费分摊（仅本车，不改模板）</h3>
+    <div style="display:flex;gap:6px;align-items:center;margin:0 0 8px">
       <span style="white-space:nowrap;font-size:13px;font-weight:600">运费金额</span>
-      <input type="number" id="frAmount" step="0.01" min="0" class="w-inp" style="flex:1" oninput="updateFreightFoot()" placeholder="例：300">
+      <input type="number" id="frAmount" step="0.01" min="0" class="w-inp fr-num" style="flex:1;min-width:0" oninput="updateFreightFoot()" placeholder="例：300">
       <span style="white-space:nowrap;font-size:12px;color:var(--text-sec)">元</span>
     </div>
-    <div id="frModes" style="font-size:12.5px;margin:6px 0;display:flex;gap:10px;flex-wrap:wrap">
-      <label><input type="radio" name="frMode" value="product" onchange="renderFreightTable()"> 按产品平均</label>
-      <label><input type="radio" name="frMode" value="qty" onchange="renderFreightTable()"> 按箱数平均</label>
-      <label><input type="radio" name="frMode" value="amount" onchange="renderFreightTable()"> 按金额比例</label>
-      <label><input type="radio" name="frMode" value="manual" onchange="renderFreightTable()"> 手动填写</label>
+    <div id="frModes" style="margin:0 0 4px;display:flex;flex-wrap:wrap;column-gap:10px;row-gap:2px">
+      <label class="fr-lbl"><input type="radio" name="frMode" value="product" onchange="renderFreightTable()">按产品平均</label>
+      <label class="fr-lbl"><input type="radio" name="frMode" value="qty" onchange="renderFreightTable()">按箱数平均</label>
+      <label class="fr-lbl"><input type="radio" name="frMode" value="amount" onchange="renderFreightTable()">按金额比例</label>
+      <label class="fr-lbl"><input type="radio" name="frMode" value="manual" onchange="renderFreightTable()">手动填写</label>
     </div>
-    <div style="display:flex;gap:6px;align-items:center;margin:6px 0;font-size:12.5px;flex-wrap:wrap">
-      <span style="white-space:nowrap">供应商筛选</span>
-      <select id="frSupplier" class="w-inp" style="flex:1;min-width:110px;padding:6px 8px" onchange="frOnSupplierChange()"></select>
-      <button type="button" class="btn btn-sm btn-ghost" onclick="frSelectVisible(true)">全选</button>
-      <button type="button" class="btn btn-sm btn-ghost" onclick="frSelectVisible(false)">全不选</button>
+    <div style="display:flex;gap:6px;align-items:center;margin:0 0 6px">
+      <span style="white-space:nowrap;font-size:12.5px;color:var(--text-secondary)">供应商</span>
+      <select id="frSupplier" class="w-inp fr-num" style="flex:1;min-width:0" onchange="frOnSupplierChange()"></select>
+      <button type="button" class="btn btn-sm btn-ghost fr-mini" style="white-space:nowrap" onclick="frSelectVisible(true)">全选</button>
+      <button type="button" class="btn btn-sm btn-ghost fr-mini" style="white-space:nowrap" onclick="frSelectVisible(false)">全不选</button>
     </div>
-    <div id="frTable" style="max-height:38vh;overflow-y:auto;font-size:12px"></div>
-    <div id="frFoot" style="font-size:12.5px;margin:6px 0;line-height:1.6"></div>
+    <div id="frTable" style="max-height:40vh;overflow-y:auto;overflow-x:hidden"></div>
+    <div id="frFoot" style="font-size:12.5px;margin:6px 0 4px;line-height:1.6"></div>
     <div class="btn-row">
       <button class="btn btn-sm btn-primary" onclick="applyFreightFromModal()">应用分摊</button>
       <button class="btn btn-sm btn-ghost" onclick="clearFreight()">清除运费</button>
@@ -2555,16 +2564,19 @@ function renderFreightTable(){
     const part=rows.filter(r=>frPart[r.row]);
     if(part.length&&amt)part.forEach(r=>{frManual[r.row]=Math.round(amt/part.length*100)/100;});
   }
-  const grid='display:grid;grid-template-columns:22px 1.35fr 38px 54px 62px 56px 56px 70px;gap:2px;font-size:11.5px;align-items:center;padding:2px 0;border-bottom:1px dashed #f2f2f2';
-  let h='<div style="'+grid+';border-bottom:1px solid #eee;color:var(--text-tri)"><span></span><span>产品</span><span>箱数</span><span>原申报价</span><span>分摊额</span><span>+每箱</span><span>摊后价</span><span style="text-align:right">摊后金额</span></div>';
+  let h='<div class="fr-head"><span></span><span>产品（原价·分摊·+每箱）</span><span style="text-align:center">箱数</span><span style="text-align:right">摊后价</span><span style="text-align:right">摊后金额</span></div>';
   for(const r of rows){
-    h+='<div style="'+grid+'">'
+    h+='<div class="fr-row">'
       +'<span><input type="checkbox" '+(frPart[r.row]?'checked':'')+' onchange="frToggleRow('+r.row+',this.checked)"></span>'
-      +'<span>'+escHtml(r.name)+'</span><span>'+r.qty+'</span><span>'+r.base+'</span>'
+      +'<span style="min-width:0"><div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+escHtml(r.name)+'">'+escHtml(r.name)+'</div>'
+      +'<div style="font-size:10.5px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">原 '+r.base+' · '
       +(mode==='manual'
-        ?'<span><input type="number" step="0.01" style="width:58px;font-size:11px;padding:1px 2px;border:1px solid #ffb3cc;border-radius:4px" value="'+(frManual[r.row]!==undefined?frManual[r.row]:'')+'" oninput="frManual['+r.row+']=parseFloat(this.value)||0;updateFreightFoot()"></span>'
-        :'<span id="frShare_'+r.row+'"></span>')
-      +'<span id="frAdd_'+r.row+'"></span><span id="frNew_'+r.row+'"></span><span id="frAmt_'+r.row+'" style="text-align:right"></span></div>';
+        ? '分摊 <input type="number" step="0.01" class="fr-manual-inp" value="'+(frManual[r.row]!==undefined?frManual[r.row]:'')+'" oninput="frManual['+r.row+']=parseFloat(this.value)||0;updateFreightFoot()">'
+        : '<span id="frShare_'+r.row+'"></span>')
+      +' · <span id="frAdd_'+r.row+'"></span></div></span>'
+      +'<span style="text-align:center;font-size:12.5px">'+r.qty+'</span>'
+      +'<span id="frNew_'+r.row+'" style="text-align:right;font-size:12.5px;font-weight:600"></span>'
+      +'<span id="frAmt_'+r.row+'" style="text-align:right;font-size:12px"></span></div>';
   }
   document.getElementById('frTable').innerHTML=h;
   updateFreightFoot();
@@ -2575,7 +2587,7 @@ function updateFreightFoot(){
   for(const p of res.plan){
     const elS=document.getElementById('frShare_'+p.row),elA=document.getElementById('frAdd_'+p.row),elN=document.getElementById('frNew_'+p.row),elT=document.getElementById('frAmt_'+p.row);
     if(elS)elS.textContent=p.share>0?('¥'+p.share.toFixed(2)):'—';
-    if(elA)elA.textContent=p.share>0?('+'+(p.newPrice-p.base).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')):'—';
+    if(elA)elA.textContent=p.share>0?('+'+((p.newPrice-p.base).toFixed(3).replace(/0+$/,'').replace(/\.$/,''))+'/箱'):'—';
     if(elN)elN.textContent=String(p.share>0?p.newPrice:p.base);
     if(elT)elT.innerHTML=p.share>0?('<b>¥'+p.newAmt.toFixed(2)+'</b>'):('¥'+p.baseAmt.toFixed(2));
   }
