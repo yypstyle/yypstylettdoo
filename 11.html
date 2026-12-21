@@ -1183,6 +1183,12 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
       <label><input type="radio" name="frMode" value="amount" onchange="renderFreightTable()"> 按金额比例</label>
       <label><input type="radio" name="frMode" value="manual" onchange="renderFreightTable()"> 手动填写</label>
     </div>
+    <div style="display:flex;gap:6px;align-items:center;margin:6px 0;font-size:12.5px;flex-wrap:wrap">
+      <span style="white-space:nowrap">供应商筛选</span>
+      <select id="frSupplier" class="w-inp" style="flex:1;min-width:110px;padding:6px 8px" onchange="frOnSupplierChange()"></select>
+      <button type="button" class="btn btn-sm btn-ghost" onclick="frSelectVisible(true)">全选</button>
+      <button type="button" class="btn btn-sm btn-ghost" onclick="frSelectVisible(false)">全不选</button>
+    </div>
     <div id="frTable" style="max-height:38vh;overflow-y:auto;font-size:12px"></div>
     <div id="frFoot" style="font-size:12.5px;margin:6px 0;line-height:1.6"></div>
     <div class="btn-row">
@@ -2420,6 +2426,7 @@ function delRow(idx){if(idx>=0&&idx<matchedItems.length){matchedItems.splice(idx
 let freightCfg=null;
 let frPart={};      // 弹窗中勾选状态 row -> bool
 let frManual={};    // 弹窗中手动分摊额 row -> amount
+let frSupplier='';  // 供应商筛选：'' = 全部
 function effPrice(m){return (m&&m.priceOverride!=null)?m.priceOverride:(m&&m.product?(m.product.price||0):0);}
 function frRound3(x){return Math.round(x*1000)/1000;}
 function freightRows(){
@@ -2427,7 +2434,7 @@ function freightRows(){
   for(const m of matchedItems){
     const r=m.product.row;
     let g=map.get(r);
-    if(!g){g={row:r,name:m.product.name,qty:0,base:m.product.price||0};map.set(r,g);}
+    if(!g){g={row:r,name:m.product.name,qty:0,base:m.product.price||0,supplier:m.product.supplier||''};map.set(r,g);}
     g.qty+=m.qty;
   }
   return Array.from(map.values());
@@ -2502,13 +2509,23 @@ function reapplyFreightAfterParse(){
 }
 function freightModeVal(){const el=document.querySelector('input[name="frMode"]:checked');return el?el.value:'product';}
 function frToggleRow(row,checked){frPart[row]=!!checked;updateFreightFoot();}
+function frOnSupplierChange(){
+  frSupplier=document.getElementById('frSupplier').value;
+  if(frSupplier){const rows=freightRows();rows.forEach(r=>{frPart[r.row]=(r.supplier===frSupplier);});}
+  renderFreightTable();
+}
+function frSelectVisible(checked){
+  const rows=freightRows();const vis=frSupplier?rows.filter(r=>r.supplier===frSupplier):rows;
+  vis.forEach(r=>{frPart[r.row]=!!checked;});
+  renderFreightTable();
+}
 function openFreightModal(){
   if(matchedItems.length===0){alert('没有匹配数据');return;}
   document.getElementById('freightModal').style.display='flex';
   document.getElementById('frAmount').value=freightCfg?freightCfg.amount:'';
   const mode=freightCfg?freightCfg.mode:'product';
   document.querySelectorAll('input[name="frMode"]').forEach(r=>{r.checked=(r.value===mode);});
-  frPart={};frManual={};
+  frPart={};frManual={};frSupplier='';
   const rows=freightRows();
   rows.forEach(r=>{frPart[r.row]=!(freightCfg&&freightCfg.partRows&&freightCfg.partRows.indexOf(r.row)<0);});
   if(freightCfg&&freightCfg.mode==='manual'&&freightCfg.manual)frManual=Object.assign({},freightCfg.manual);
@@ -2524,7 +2541,15 @@ function collectFreightCfgFromModal(){
 }
 function renderFreightTable(){
   const mode=freightModeVal();
-  const rows=freightRows();
+  const allRows=freightRows();
+  const supSel=document.getElementById('frSupplier');
+  if(supSel){
+    const sups=[];allRows.forEach(r=>{if(r.supplier&&sups.indexOf(r.supplier)<0)sups.push(r.supplier);});
+    if(frSupplier&&sups.indexOf(frSupplier)<0)frSupplier='';
+    supSel.innerHTML='<option value="">全部供应商（'+allRows.length+'个产品）</option>'+sups.map(sv=>'<option value="'+escHtml(sv)+'">'+escHtml(supplierShort(sv))+'</option>').join('');
+    supSel.value=frSupplier;
+  }
+  const rows=frSupplier?allRows.filter(r=>r.supplier===frSupplier):allRows;
   if(mode==='manual'&&(!freightCfg||freightCfg.mode!=='manual')&&Object.keys(frManual).length===0){
     const amt=parseFloat(document.getElementById('frAmount').value)||0;
     const part=rows.filter(r=>frPart[r.row]);
