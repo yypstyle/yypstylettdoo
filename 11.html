@@ -2901,6 +2901,8 @@ function calcWeight(){
 }
 
 // 提取微信消息各组数值快照
+// 2026-12-21 用户定：微信消息里「有牌子」的组排前面（brand 非空），同档内保持模板行号顺序
+function brandFirstSort(a,b){return ((a.brand?0:1)-(b.brand?0:1))||(a.minRow-b.minRow);}
 function getGroupSnapshot(){
   const groups={};
   for(const m of matchedItems){
@@ -2915,7 +2917,7 @@ function getGroupSnapshot(){
     if(!groups[key])groups[key]={origin,variety:m.product.variety,brand,key,items:[],minRow:Infinity};
     groups[key].items.push(m);groups[key].minRow=Math.min(groups[key].minRow,m.product.row);
   }
-  const sorted=Object.values(groups).sort((a,b)=>a.minRow-b.minRow);
+  const sorted=Object.values(groups).sort(brandFirstSort);
   return sorted.map(g=>{
     const tQty=g.items.reduce((s,i)=>s+i.qty,0);
     const tNet=g.items.reduce((s,i)=>s+(i.product.netWeight||0)*i.qty,0);
@@ -3037,7 +3039,7 @@ function buildWechatGroups(){
     if(!groups[key])groups[key]={origin,variety:m.product.variety,brand,items:[],minRow:Infinity};
     groups[key].items.push(m);groups[key].minRow=Math.min(groups[key].minRow,m.product.row);
   }
-  return Object.values(groups).sort((a,b)=>a.minRow-b.minRow);
+  return Object.values(groups).sort(brandFirstSort);
 }
 function confirmCarNo(){
   const car=document.getElementById('carNoInput').value.trim();
@@ -3095,7 +3097,7 @@ function getGroupIndexMap(){
     if(!groups[key])groups[key]={origin,variety:m.product.variety,brand,items:[],minRow:Infinity};
     groups[key].items.push(m);groups[key].minRow=Math.min(groups[key].minRow,m.product.row);
   }
-  const sorted=Object.values(groups).sort((a,b)=>a.minRow-b.minRow);
+  const sorted=Object.values(groups).sort(brandFirstSort);
   const map=new Map();
   sorted.forEach(function(g,i){g.items.forEach(function(m){map.set(m,i+1);});});
   return map;
