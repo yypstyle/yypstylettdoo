@@ -715,7 +715,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 	<link rel="apple-touch-icon" href="icon-192.png">
 		<script src="./vendor/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
 <body>
-<h1>报关初稿生成器<span id="appVer" class="ver-badge">V148</span></h1>
+<h1>报关初稿生成器<span id="appVer" class="ver-badge">V149</span></h1>
 <div class="tabs-bar" id="carTabsBar"><button class="tabs-tab" onclick="switchCarTab(0)" ondblclick="renameCarTab(0,this)"><span class="tabs-dot edit"></span>19-1<span class="tabs-del" onclick="delCarTab(0,event)">×</span></button><button class="tabs-tab active" onclick="switchCarTab(1)" ondblclick="renameCarTab(1,this)"><span class="tabs-dot edit"></span>67-1<span class="tabs-del" onclick="delCarTab(1,event)">×</span></button><button class="tabs-tab" onclick="switchCarTab(2)" ondblclick="renameCarTab(2,this)"><span class="tabs-dot edit"></span>21-1<span class="tabs-del" onclick="delCarTab(2,event)">×</span></button><button class="tabs-add" onclick="addCarTab()">+</button></div>
 <div class="card" style="padding:12px 20px;cursor:pointer" onclick="toggleApi()">
   <span style="font-size:13px;font-weight:500">API 设置</span><span id="apiDot" style="float: right; color: var(--pastel-green-text); font-size: 12px;">已设置</span>
@@ -1505,7 +1505,10 @@ const ORIGIN = {
   '汕頭韓盛':'汕頭','深圳興明發':'深圳','兴协':'深圳','東莞茂盈':'東莞','東莞中央化學':'東莞',
   '台山長江':'台山','東莞美星':'東莞','河南海翔新材料科技有限公司':'河南周口',
   '大江環保':'惠州','惠州市鸿樾环保科技有限公司':'惠州','韶能集团绿洲生态(新丰)科技有限公司':'韶關',
-  '江苏金晟环保餐具有限公司':'江苏宿遷','青橄榄环保科技（东莞）有限公司':'東莞',
+  '江苏金晟环保餐具有限公司':'江苏宿遷',
+  // 2026-12-23 用户定：8安甘蔗蓋 产地写福建（发票抬头=龙岩市青橄榄）。旧名只有这一款产品用过，
+  // 手机没刷新到新模板 / 旧车次快照还会带出旧名 → 同样给福建（以后若真有东莞青橄榄的产品进模板，再把旧名拆回東莞）
+  '龙岩市青橄榄环保科技有限公司':'福建','青橄榄环保科技（东莞）有限公司':'福建',
   '旺盟(上海)新材料科技有限公司':'上海','浙江福昌环保科技有限公司':'浙江省兰溪市',
   '溫洲捷弗瑞材料有限公司':'溫洲','溧洲捷弗瑞材料有限公司':'溧洲',
   '珠海市友科塑料制品有限公司':'珠海',
@@ -2308,7 +2311,7 @@ const SUPPLIER_KW={
   '福昌':'浙江福昌环保科技有限公司','浙江福昌':'浙江福昌环保科技有限公司',
   '金晟':'江苏金晟环保餐具有限公司','江苏金晟':'江苏金晟环保餐具有限公司',
   '稻香':'河北稻香环保科技有限公司','河北稻香':'河北稻香环保科技有限公司',
-  '青橄榄':'青橄榄环保科技（东莞）有限公司','青橄榄东莞':'青橄榄环保科技（东莞）有限公司',
+  '青橄榄':'龙岩市青橄榄环保科技有限公司','青橄榄龙岩':'龙岩市青橄榄环保科技有限公司','青橄榄东莞':'青橄榄环保科技（东莞）有限公司',
   '大江':'大江環保','惠州大江':'大江環保',
   '兆盈':'河南海翔新材料科技有限公司','银桥':'河南海翔新材料科技有限公司',
   '海翔':'河南海翔新材料科技有限公司','河南海翔':'河南海翔新材料科技有限公司',
@@ -2408,6 +2411,7 @@ const SUPPLIER_SHORT={
   '東莞茂盈':'茂盈','大江環保':'大江','河北山楂树':'山楂树','浙江众鑫环保科技集团股份有限公司':'浙江众鑫',
   '珠海市友科塑料制品有限公司':'珠海友科','東莞伟利兴':'伟利兴','台山長江':'台山長江','辰润':'辰润',
   '溧洲捷弗瑞材料有限公司':'溧捷弗瑞','惠州市鸿樾环保科技有限公司':'鸿樾',
+  '龙岩市青橄榄环保科技有限公司':'龙岩青橄榄',
 };
 function supplierShort(s){if(!s)return '';return SUPPLIER_SHORT[s]||(s.length>9?s.slice(0,9):s);}
 function renderSupplier(m,idx){
