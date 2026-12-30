@@ -715,7 +715,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 	<link rel="apple-touch-icon" href="icon-192.png">
 		<script src="./vendor/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
 <body>
-<h1>报关初稿生成器<span id="appVer" class="ver-badge">V149</span></h1>
+<h1>报关初稿生成器<span id="appVer" class="ver-badge">V150</span></h1>
 <div class="tabs-bar" id="carTabsBar"><button class="tabs-tab" onclick="switchCarTab(0)" ondblclick="renameCarTab(0,this)"><span class="tabs-dot edit"></span>19-1<span class="tabs-del" onclick="delCarTab(0,event)">×</span></button><button class="tabs-tab active" onclick="switchCarTab(1)" ondblclick="renameCarTab(1,this)"><span class="tabs-dot edit"></span>67-1<span class="tabs-del" onclick="delCarTab(1,event)">×</span></button><button class="tabs-tab" onclick="switchCarTab(2)" ondblclick="renameCarTab(2,this)"><span class="tabs-dot edit"></span>21-1<span class="tabs-del" onclick="delCarTab(2,event)">×</span></button><button class="tabs-add" onclick="addCarTab()">+</button></div>
 <div class="card" style="padding:12px 20px;cursor:pointer" onclick="toggleApi()">
   <span style="font-size:13px;font-weight:500">API 设置</span><span id="apiDot" style="float: right; color: var(--pastel-green-text); font-size: 12px;">已设置</span>
@@ -1699,15 +1699,34 @@ function parseTemplateProducts(ws){
   return products;
 }
 // 模板更新后，把已存车次数据里的产品按 名称+供应商 重映射到新模板（刷新行号/净重/价格），防止模板插行后导出错行
+// 2026-12-30 v150：模板行序全量重排（行号整体变了）——顺带刷新手动清单(t.manual)并把按行号存的运费分摊(partRows/manual)迁移到新行号
 function remapTabRows(){
   if(!templateProducts.length)return;
   let changed=false;
+  const refreshPr=function(prod,rowMap){
+    if(!prod)return false;
+    const p=templateProducts.find(q=>q.name===prod.name&&q.supplier===prod.supplier);
+    if(!p)return false;
+    if(p.row!==prod.row)rowMap[prod.row]=p.row;
+    if(p.row!==prod.row||p.netWeight!==prod.netWeight||p.price!==prod.price||p.grossPer!==prod.grossPer){
+      prod.row=p.row;prod.netWeight=p.netWeight;prod.price=p.price;prod.pack=p.pack;prod.variety=p.variety;prod.supplier=p.supplier;prod.grossPer=p.grossPer;return true;
+    }
+    return false;
+  };
   for(const t of tabs){
-    for(const it of (t.m||[])){
-      if(!it.product)continue;
-      const p=templateProducts.find(q=>q.name===it.product.name&&q.supplier===it.product.supplier);
-      if(p&&(p.row!==it.product.row||p.netWeight!==it.product.netWeight||p.price!==it.product.price||p.grossPer!==it.product.grossPer)){
-        it.product.row=p.row;it.product.netWeight=p.netWeight;it.product.price=p.price;it.product.pack=p.pack;it.product.variety=p.variety;it.product.supplier=p.supplier;it.product.grossPer=p.grossPer;changed=true;
+    const rowMap={};
+    for(const it of (t.m||[])){if(it.product&&refreshPr(it.product,rowMap))changed=true;}
+    for(const it of (t.manual||[])){if(it.product&&refreshPr(it.product,rowMap))changed=true;}
+    if(t.freight&&Object.keys(rowMap).length){
+      const mr=function(r){r=Number(r);return rowMap[r]!==undefined?rowMap[r]:r;};
+      if(Array.isArray(t.freight.partRows)){
+        const np=t.freight.partRows.map(mr);
+        if(np.join(',')!==t.freight.partRows.join(',')){t.freight.partRows=np;changed=true;}
+      }
+      if(t.freight.manual){
+        const nm={},ok0=Object.keys(t.freight.manual);
+        for(const k of ok0)nm[String(mr(k))]=t.freight.manual[k];
+        if(Object.keys(nm).join(',')!==ok0.join(',')){t.freight.manual=nm;changed=true;}
       }
     }
   }
