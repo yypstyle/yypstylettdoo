@@ -1,5 +1,5 @@
 /* ===== 报关初稿生成器 v6.5 — Service Worker ===== */
-const CACHE_NAME = 'customs-v6.5-v151-pink';
+const CACHE_NAME = 'customs-v6.5-v152-pink';
 
 const PRECACHE_URLS = [
   './11.html',

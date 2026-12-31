@@ -715,7 +715,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 	<link rel="apple-touch-icon" href="icon-192.png">
 		<script src="./vendor/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
 <body>
-<h1>报关初稿生成器<span id="appVer" class="ver-badge">V151</span></h1>
+<h1>报关初稿生成器<span id="appVer" class="ver-badge">V152</span></h1>
 <div class="tabs-bar" id="carTabsBar"><button class="tabs-tab" onclick="switchCarTab(0)" ondblclick="renameCarTab(0,this)"><span class="tabs-dot edit"></span>19-1<span class="tabs-del" onclick="delCarTab(0,event)">×</span></button><button class="tabs-tab active" onclick="switchCarTab(1)" ondblclick="renameCarTab(1,this)"><span class="tabs-dot edit"></span>67-1<span class="tabs-del" onclick="delCarTab(1,event)">×</span></button><button class="tabs-tab" onclick="switchCarTab(2)" ondblclick="renameCarTab(2,this)"><span class="tabs-dot edit"></span>21-1<span class="tabs-del" onclick="delCarTab(2,event)">×</span></button><button class="tabs-add" onclick="addCarTab()">+</button></div>
 <div class="card" style="padding:12px 20px;cursor:pointer" onclick="toggleApi()">
   <span style="font-size:13px;font-weight:500">API 设置</span><span id="apiDot" style="float: right; color: var(--pastel-green-text); font-size: 12px;">已设置</span>
@@ -1492,6 +1492,7 @@ const SPEC_MAP = {
   '紙餐具：中更':['12.5'],
   '塑料碗':['4','8'],
   '塑料餐具：碗盖':['8'],
+  '塑料碗盖':['8'],
 };
 const COUNT_MAP={1:'一種',2:'两種'};
 function cntStr(n){return COUNT_MAP[n]||'多種';}
