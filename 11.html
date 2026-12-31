@@ -706,6 +706,9 @@ label{font-size:12px;color:var(--text-sec);display:block;margin-bottom:5px;font-
 #apiDot{color:#3ea983!important;font-weight:800!important;background:#e8fbf1;padding:2px 8px;border-radius:6px;border:1px solid #3ea983;font-size:11px!important}
 /* 占位符加深 */
 textarea::placeholder,input::placeholder{color:#a59098!important;font-style:normal;font-weight:500}
+
+/* v155: 按钮行压过右下角 #learnCard 浮窗(z90)，避免浮窗挡住导出按钮点击 */
+.btn-row{position:relative;z-index:95}
 </style>
 	<link rel="manifest" href="manifest.json">
 	<meta name="theme-color" content="#fcd7ea">
@@ -715,7 +718,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 	<link rel="apple-touch-icon" href="icon-192.png">
 		<script src="./vendor/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
 <body>
-<h1>报关初稿生成器<span id="appVer" class="ver-badge">V154</span></h1>
+<h1>报关初稿生成器<span id="appVer" class="ver-badge">V155</span></h1>
 <div class="tabs-bar" id="carTabsBar"><button class="tabs-tab" onclick="switchCarTab(0)" ondblclick="renameCarTab(0,this)"><span class="tabs-dot edit"></span>19-1<span class="tabs-del" onclick="delCarTab(0,event)">×</span></button><button class="tabs-tab active" onclick="switchCarTab(1)" ondblclick="renameCarTab(1,this)"><span class="tabs-dot edit"></span>67-1<span class="tabs-del" onclick="delCarTab(1,event)">×</span></button><button class="tabs-tab" onclick="switchCarTab(2)" ondblclick="renameCarTab(2,this)"><span class="tabs-dot edit"></span>21-1<span class="tabs-del" onclick="delCarTab(2,event)">×</span></button><button class="tabs-add" onclick="addCarTab()">+</button></div>
 <div class="card" style="padding:12px 20px;cursor:pointer" onclick="toggleApi()">
   <span style="font-size:13px;font-weight:500">API 设置</span><span id="apiDot" style="float: right; color: var(--pastel-green-text); font-size: 12px;">已设置</span>
@@ -3720,16 +3723,43 @@ async function restoreDynamicArray(buf){
   }catch(e){console.warn('[DA] 补回失败（照常导出）:',e);return buf;}
 }
 
+// v155：页面内确认弹窗（不用浏览器原生 confirm —— 原生对话框被浏览器拦截后 confirm() 恒返回 false，导出会"没反应"）
+function xfConfirm(msg){
+  return new Promise(function(resolve){
+    var ov=document.createElement('div');
+    ov.id='xfConfirmOv';
+    ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:18px';
+    var box=document.createElement('div');
+    box.style.cssText='background:#fff;border-radius:12px;max-width:360px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.55;color:#333';
+    var tx=document.createElement('div');
+    tx.style.cssText='white-space:pre-wrap;word-break:break-word;margin-bottom:14px';
+    tx.textContent=msg;
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;gap:10px;justify-content:flex-end';
+    var bNo=document.createElement('button');
+    bNo.id='xfConfirmNo';bNo.textContent='取消';
+    bNo.style.cssText='padding:8px 16px;border:1px solid #ccc;background:#f5f5f5;border-radius:8px;font-size:14px;cursor:pointer;color:#333';
+    var bOk=document.createElement('button');
+    bOk.id='xfConfirmOk';bOk.textContent='继续导出';
+    bOk.style.cssText='padding:8px 16px;border:none;background:#ff6f9c;color:#fff;border-radius:8px;font-size:14px;cursor:pointer';
+    function close(v){try{document.body.removeChild(ov);}catch(e){}resolve(v);}
+    bNo.onclick=function(){close(false);};
+    bOk.onclick=function(){close(true);};
+    ov.addEventListener('click',function(e){if(e.target===ov)close(false);});
+    row.appendChild(bNo);row.appendChild(bOk);box.appendChild(tx);box.appendChild(row);ov.appendChild(box);
+    document.body.appendChild(ov);
+  });
+}
 async function exportData(){try{await exportDataCore();}catch(e){alert('导出失败: '+e.message);console.error(e);}}
 async function exportDataCore(){
   if(matchedItems.length===0){alert('没有数据');showResult('没有数据，请先完成匹配','导出提示');return;}
   // 防呆（2026-12-17 1207-21-2/67-2 简化格式事故）：Excel 组件没加载完整时降级导出会让 WPS 打开看不到数据
-  if(window.__exceljsFailed){if(!confirm('⚠ Excel 导出组件（CDN）本次没有加载成功，导出的将是简化格式（样式丢失、手机预览可能显示空白），且不可恢复。\n\n建议：点「取消」，彻底关闭 App 后在网络良好时重新打开再导出。\n点「确定」仍要用简化格式导出。')){showResult('已取消导出：Excel 导出组件本次未加载成功。若没看到确认框，可能是浏览器拦截了对话框——刷新页面后重试。','已取消导出');return;}}
+  if(window.__exceljsFailed){if(!await xfConfirm('⚠ Excel 导出组件（CDN）本次没有加载成功，导出的将是简化格式（样式丢失、手机预览可能显示空白），且不可恢复。\n\n建议：点「取消」，彻底关闭 App 后在网络良好时重新打开再导出。\n点「继续导出」仍要用简化格式导出。')){showResult('已取消导出：Excel 导出组件本次未加载成功。','已取消导出');return;}}
   // 未匹配条目护栏：未匹配的产品不会写入模板 J 列，导出的表会缺行（2026-10-31 1030-21-1 案例复盘）
   if(unmatchedItems.length>0){
     const all=unmatchedItems.map(u=>'· '+(u.text||u.name||''));
     const show=all.slice(0,12).join('\n')+(all.length>12?('\n… 等共 '+all.length+' 条'):'');
-    if(!confirm('⚠ 有 '+unmatchedItems.length+' 条未匹配，导出的表格将缺少这些产品：\n'+show+'\n\n点「确定」继续导出（缺行），点「取消」返回处理。')){showResult('已取消导出：有 '+unmatchedItems.length+' 条未匹配产品（未匹配不会进表）。若没看到确认框，可能是浏览器拦截了对话框——刷新页面后重试。','已取消导出');return;}
+    if(!await xfConfirm('⚠ 有 '+unmatchedItems.length+' 条未匹配，导出的表格将缺少这些产品：\n'+show+'\n\n点「继续导出」忽略未匹配继续（缺行），点「取消」返回处理。')){showResult('已取消导出：有 '+unmatchedItems.length+' 条未匹配产品（未匹配不会进表）。','已取消导出');return;}
   }
   const saved=localStorage.getItem('savedTemplate');
   if(!saved){alert('模板数据丢失，请重新上传');showResult('模板数据丢失，请重新上传模板后再导出','导出提示');return;}
@@ -3745,7 +3775,7 @@ async function exportDataCore(){
     for(const m of matchedItems){if(m&&m.priceOverride!=null)rowPrice[m.product.row]=m.priceOverride;}
     // 报关明细表只有 34 个产品行（第 3~36 行，第 37 行是合计）：超出部分会留在工作表2/3，但不会进报关明细表和合计
     const mdOverflow=Object.keys(rowQty).length-34;
-    if(mdOverflow>0&&!confirm('⚠ 本车有 '+Object.keys(rowQty).length+' 个产品，报关明细表最多放 34 个：多出的 '+mdOverflow+' 个会留在工作表2/3，但不会出现在报关明细表和合计里。\n\n点「确定」继续导出，点「取消」返回处理（可拆成两车）。')){showResult('已取消导出：本车 '+Object.keys(rowQty).length+' 个产品，报关明细表上限 34 个。若没看到确认框，可能是浏览器拦截了对话框——刷新页面后重试。','已取消导出');return;}
+    if(mdOverflow>0&&!await xfConfirm('⚠ 本车有 '+Object.keys(rowQty).length+' 个产品，报关明细表最多放 34 个：多出的 '+mdOverflow+' 个会留在工作表2/3，但不会出现在报关明细表和合计里。\n\n点「继续导出」继续，点「取消」返回处理（可拆成两车）。')){showResult('已取消导出：本车 '+Object.keys(rowQty).length+' 个产品，报关明细表上限 34 个。','已取消导出');return;}
     showResult('正在生成导出文件，请稍候…','导出中');
     const now=new Date();
     const mm=(now.getMonth()+1).toString().padStart(2,'0');
