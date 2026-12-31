@@ -715,7 +715,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 	<link rel="apple-touch-icon" href="icon-192.png">
 		<script src="./vendor/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
 <body>
-<h1>报关初稿生成器<span id="appVer" class="ver-badge">V152</span></h1>
+<h1>报关初稿生成器<span id="appVer" class="ver-badge">V153</span></h1>
 <div class="tabs-bar" id="carTabsBar"><button class="tabs-tab" onclick="switchCarTab(0)" ondblclick="renameCarTab(0,this)"><span class="tabs-dot edit"></span>19-1<span class="tabs-del" onclick="delCarTab(0,event)">×</span></button><button class="tabs-tab active" onclick="switchCarTab(1)" ondblclick="renameCarTab(1,this)"><span class="tabs-dot edit"></span>67-1<span class="tabs-del" onclick="delCarTab(1,event)">×</span></button><button class="tabs-tab" onclick="switchCarTab(2)" ondblclick="renameCarTab(2,this)"><span class="tabs-dot edit"></span>21-1<span class="tabs-del" onclick="delCarTab(2,event)">×</span></button><button class="tabs-add" onclick="addCarTab()">+</button></div>
 <div class="card" style="padding:12px 20px;cursor:pointer" onclick="toggleApi()">
   <span style="font-size:13px;font-weight:500">API 设置</span><span id="apiDot" style="float: right; color: var(--pastel-green-text); font-size: 12px;">已设置</span>
@@ -974,7 +974,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 规格：4、8
 ¥1325.40
 
-2）塑料餐具：飯盒（两種）汕頭
+2）塑料餐具：饭盒（两種）汕頭
 牌子：韓盛
 箱數：10
 毛重量：69.75
@@ -982,7 +982,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 规格：10×2、12×6
 ¥898.10
 
-3）塑料餐具：飯盒（两種）深圳
+3）塑料餐具：饭盒（两種）深圳
 牌子：没有
 箱數：80
 毛重量：480.00
@@ -990,7 +990,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 规格：10×2、12×6
 ¥5285.60
 
-4）塑料餐具：飯盒（一種）惠州
+4）塑料餐具：饭盒（一種）惠州
 牌子：没有
 箱數：28
 毛重量：207.20
@@ -998,7 +998,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 规格：10×2
 ¥2119.60
 
-5）塑料飯盒蓋（一種）河南周口
+5）塑料饭盒盖（一種）河南周口
 牌子：没有
 箱數：50
 毛重量：250.00
@@ -1006,7 +1006,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 规格：10×2
 ¥2777.00
 
-6）塑料碗蓋（一種）深圳
+6）塑料碗盖（一種）深圳
 牌子：没有
 箱數：5
 毛重量：15.00
@@ -1022,7 +1022,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 规格：12×8
 ¥890.96
 
-8）紙餐具：杯（一種）溫洲
+8）纸餐具：杯（一種）溫洲
 牌子：没有
 箱數：10
 毛重量：75.00
@@ -1030,7 +1030,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 规格：8
 ¥949.60
 
-9）紙餐具：碗（一種）溫洲
+9）纸餐具：碗（一種）溫洲
 牌子：没有
 箱數：10
 毛重量：55.00
@@ -1038,7 +1038,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 规格：4
 ¥739.00
 
-10）紙吸管（多種）溫洲
+10）纸吸管（多種）溫洲
 牌子：没有
 箱數：93
 毛重量：684.50
@@ -1474,22 +1474,22 @@ const ALIAS = {
 const ALIAS_WHOLE_ONLY=['內格'];
 (function(){const seen={};for(const k of Object.keys(ALIAS)){if(seen[k])console.warn('ALIAS重复定义:',k,'→',seen[k],'和',ALIAS[k]);seen[k]=ALIAS[k];}})();
 const SPEC_MAP = {
-  '塑料餐具：飯盒':['10×2','12×6','15×2'],
-  '塑料飯盒蓋':['10×2','12×2'],
+  '塑料餐具：饭盒':['10×2','12×6','15×2'],
+  '塑料饭盒盖':['10×2','12×2'],
   '塑料餐具：碗':['4','8','16','24','30'],
   '塑料餐具：杯':['4','8'],
-  '塑料碗蓋':['8×2','12×2','24×2'],
+  '塑料碗盖':['8×2','12×2','24×2'],
   '塑料餐具：碟':['12×8','15×8','28'],
-  '發泡膠餐具：碟':['12×8','15×8','28'],
+  '发泡胶餐具：碟':['12×8','15×8','28'],
   '塑料制品：塑料餐盒':['10×2','12×6'],
-  '塑料制品：塑料餐盒蓋':['10×2','12×2'],
-  '紙餐具：碗':['4','8','12','16'],
-  '紙餐具：杯':['8','4'],
-  '紙餐具：碟':['7','10'],
-  '紙餐具：飯盒蓋':['10×2'],
-  '紙餐具：飯盒':['10×2'],
-  '紙吸管':['19.7'],
-  '紙餐具：中更':['12.5'],
+  '塑料制品：塑料餐盒盖':['10×2','12×2'],
+  '纸餐具：碗':['4','8','12','16'],
+  '纸餐具：杯':['8','4'],
+  '纸餐具：碟':['7','10'],
+  '纸餐具：饭盒盖':['10×2'],
+  '纸餐具：饭盒':['10×2'],
+  '纸吸管':['19.7'],
+  '纸餐具：中更':['12.5'],
   '塑料碗':['4','8'],
   '塑料餐具：碗盖':['8'],
   '塑料碗盖':['8'],
@@ -1672,7 +1672,7 @@ function renderCarTabs(){ // TODO: 增量更新优化，当前Tab数量<10，重
 function toggleApi(){const p=document.getElementById('apiPanel');p.style.display=p.style.display==='none'?'block':'none';}
 
 function parseTemplateProducts(ws){
-  const hr=['塑料餐盒','塑料餐盒蓋','塑料餐具飯盒','塑料餐具飯盒蓋','塑料餐具碗','塑料餐具碗蓋','塑料餐具碟','發泡膠餐具碟','紙餐具','紙杯','紙盒','紙碗'];
+  const hr=['塑料餐盒','塑料餐盒盖','塑料餐具饭盒','塑料餐具饭盒盖','塑料餐具碗','塑料餐具碗盖','塑料餐具碟','发泡胶餐具碟','纸餐具','纸杯','纸盒','纸碗'];
   const products=[];
   // 扫描到最后一个有名称的行为止（V4模板行数已超出183）
   const maxRow=ws['!ref']?parseInt(ws['!ref'].split(':')[1].replace(/[A-Z]+/,'')):300;
@@ -2878,7 +2878,8 @@ function exportLearned(){
   const blob=new Blob([json],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download='报关别名_'+(new Date().toISOString().slice(0,10))+'.json';
-  a.click();URL.revokeObjectURL(url);
+  a.style.display='none';document.body.appendChild(a);a.click();
+  setTimeout(function(){try{document.body.removeChild(a);}catch(e){}URL.revokeObjectURL(url);},60000);
 }
 function importLearned(e){
   const f=e.target.files[0];if(!f)return;
@@ -2922,7 +2923,8 @@ function bakeHTML(){
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;
   a.download='11.html';
-  a.click();URL.revokeObjectURL(url);
+  a.style.display='none';document.body.appendChild(a);a.click();
+  setTimeout(function(){try{document.body.removeChild(a);}catch(e){}URL.revokeObjectURL(url);},60000);
   setTimeout(()=>alert(`已嵌入 ${aliCnt} 别名 + ${learnedExcludes.length} 不报关\n发送到手机即可生效`),500);
 }
 // ===== 学习结束 =====
@@ -3717,18 +3719,19 @@ async function restoreDynamicArray(buf){
   }catch(e){console.warn('[DA] 补回失败（照常导出）:',e);return buf;}
 }
 
-async function exportData(){
-  if(matchedItems.length===0){alert('没有数据');return;}
+async function exportData(){try{await exportDataCore();}catch(e){alert('导出失败: '+e.message);console.error(e);}}
+async function exportDataCore(){
+  if(matchedItems.length===0){alert('没有数据');showResult('没有数据，请先完成匹配','导出提示');return;}
   // 防呆（2026-12-17 1207-21-2/67-2 简化格式事故）：Excel 组件没加载完整时降级导出会让 WPS 打开看不到数据
-  if(window.__exceljsFailed){if(!confirm('⚠ Excel 导出组件（CDN）本次没有加载成功，导出的将是简化格式（样式丢失、手机预览可能显示空白），且不可恢复。\n\n建议：点「取消」，彻底关闭 App 后在网络良好时重新打开再导出。\n点「确定」仍要用简化格式导出。'))return;}
+  if(window.__exceljsFailed){if(!confirm('⚠ Excel 导出组件（CDN）本次没有加载成功，导出的将是简化格式（样式丢失、手机预览可能显示空白），且不可恢复。\n\n建议：点「取消」，彻底关闭 App 后在网络良好时重新打开再导出。\n点「确定」仍要用简化格式导出。')){showResult('已取消导出：Excel 导出组件本次未加载成功。若没看到确认框，可能是浏览器拦截了对话框——刷新页面后重试。','已取消导出');return;}}
   // 未匹配条目护栏：未匹配的产品不会写入模板 J 列，导出的表会缺行（2026-10-31 1030-21-1 案例复盘）
   if(unmatchedItems.length>0){
     const all=unmatchedItems.map(u=>'· '+(u.text||u.name||''));
     const show=all.slice(0,12).join('\n')+(all.length>12?('\n… 等共 '+all.length+' 条'):'');
-    if(!confirm('⚠ 有 '+unmatchedItems.length+' 条未匹配，导出的表格将缺少这些产品：\n'+show+'\n\n点「确定」继续导出（缺行），点「取消」返回处理。'))return;
+    if(!confirm('⚠ 有 '+unmatchedItems.length+' 条未匹配，导出的表格将缺少这些产品：\n'+show+'\n\n点「确定」继续导出（缺行），点「取消」返回处理。')){showResult('已取消导出：有 '+unmatchedItems.length+' 条未匹配产品（未匹配不会进表）。若没看到确认框，可能是浏览器拦截了对话框——刷新页面后重试。','已取消导出');return;}
   }
   const saved=localStorage.getItem('savedTemplate');
-  if(!saved){alert('模板数据丢失，请重新上传');return;}
+  if(!saved){alert('模板数据丢失，请重新上传');showResult('模板数据丢失，请重新上传模板后再导出','导出提示');return;}
   try{
     const binary=atob(saved);const bytes=new Uint8Array(binary.length);
     for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
@@ -3741,7 +3744,8 @@ async function exportData(){
     for(const m of matchedItems){if(m&&m.priceOverride!=null)rowPrice[m.product.row]=m.priceOverride;}
     // 报关明细表只有 34 个产品行（第 3~36 行，第 37 行是合计）：超出部分会留在工作表2/3，但不会进报关明细表和合计
     const mdOverflow=Object.keys(rowQty).length-34;
-    if(mdOverflow>0&&!confirm('⚠ 本车有 '+Object.keys(rowQty).length+' 个产品，报关明细表最多放 34 个：多出的 '+mdOverflow+' 个会留在工作表2/3，但不会出现在报关明细表和合计里。\n\n点「确定」继续导出，点「取消」返回处理（可拆成两车）。'))return;
+    if(mdOverflow>0&&!confirm('⚠ 本车有 '+Object.keys(rowQty).length+' 个产品，报关明细表最多放 34 个：多出的 '+mdOverflow+' 个会留在工作表2/3，但不会出现在报关明细表和合计里。\n\n点「确定」继续导出，点「取消」返回处理（可拆成两车）。')){showResult('已取消导出：本车 '+Object.keys(rowQty).length+' 个产品，报关明细表上限 34 个。若没看到确认框，可能是浏览器拦截了对话框——刷新页面后重试。','已取消导出');return;}
+    showResult('正在生成导出文件，请稍候…','导出中');
     const now=new Date();
     const mm=(now.getMonth()+1).toString().padStart(2,'0');
     const dd=now.getDate().toString().padStart(2,'0');
@@ -3884,7 +3888,8 @@ async function exportData(){
       const b=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       if(typeof autoUploadToPC==='function')autoUploadToPC(b,fileName);
       const u=URL.createObjectURL(b);const l=document.createElement('a');
-      l.href=u;l.download=fileName;l.click();URL.revokeObjectURL(u);
+      l.href=u;l.download=fileName;l.style.display='none';document.body.appendChild(l);l.click();
+      setTimeout(function(){try{document.body.removeChild(l);}catch(e){}URL.revokeObjectURL(u);},60000);
     }else{
       const wb2=XLSX.read(bytes,{type:'array',cellStyles:true,cellFormula:true});
       const ws2=wb2.Sheets['工作表2'];
@@ -3909,7 +3914,8 @@ async function exportData(){
       const b2=new Blob([out2],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       if(typeof autoUploadToPC==='function')autoUploadToPC(b2,fileName);
       const u2=URL.createObjectURL(b2);const l2=document.createElement('a');
-      l2.href=u2;l2.download=fileName;l2.click();URL.revokeObjectURL(u2);
+      l2.href=u2;l2.download=fileName;l2.style.display='none';document.body.appendChild(l2);l2.click();
+      setTimeout(function(){try{document.body.removeChild(l2);}catch(e){}URL.revokeObjectURL(u2);},60000);
     }
     showResult('已下载: '+fileName+(window.__exceljsFailed?'（简化格式，部分样式可能丢失）':'')+(mdOverflow>0?'（注意：产品数超过 34，报关明细表缺 '+mdOverflow+' 个）':''),'导出成功');
   }catch(e){
