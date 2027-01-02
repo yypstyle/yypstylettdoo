@@ -718,7 +718,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 	<link rel="apple-touch-icon" href="icon-192.png">
 		<script src="./vendor/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
 <body>
-<h1>报关初稿生成器<span id="appVer" class="ver-badge">V156</span></h1>
+<h1>报关初稿生成器<span id="appVer" class="ver-badge">V157</span></h1>
 <div class="tabs-bar" id="carTabsBar"><button class="tabs-tab" onclick="switchCarTab(0)" ondblclick="renameCarTab(0,this)"><span class="tabs-dot edit"></span>19-1<span class="tabs-del" onclick="delCarTab(0,event)">×</span></button><button class="tabs-tab active" onclick="switchCarTab(1)" ondblclick="renameCarTab(1,this)"><span class="tabs-dot edit"></span>67-1<span class="tabs-del" onclick="delCarTab(1,event)">×</span></button><button class="tabs-tab" onclick="switchCarTab(2)" ondblclick="renameCarTab(2,this)"><span class="tabs-dot edit"></span>21-1<span class="tabs-del" onclick="delCarTab(2,event)">×</span></button><button class="tabs-add" onclick="addCarTab()">+</button></div>
 <div class="card" style="padding:12px 20px;cursor:pointer" onclick="toggleApi()">
   <span style="font-size:13px;font-weight:500">API 设置</span><span id="apiDot" style="float: right; color: var(--pastel-green-text); font-size: 12px;">已设置</span>
@@ -3761,6 +3761,9 @@ async function saveBlobToDevice(blob,fileName){
       const c=await caches.open('sw-dl-v1');
       try{if((await c.keys()).length>8)await c.clear();}catch(e){}
       await c.put(url,new Response(buf,{headers:{'Content-Type':blob.type||'application/octet-stream','Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(fileName)}}));
+      // v157: HEAD 探测 SW 是否接管（旧 SW 还没升级 / 未拦截 → 不跳转，删缓存并回退 a.download，避免跳到 404 页）
+      const probe=await fetch(url,{method:'HEAD',cache:'no-store'});
+      if(!probe.ok){try{await c.delete(url);}catch(e){}throw new Error('sw-download 未接管 HTTP '+probe.status);}
       location.href=url;
       return true;
     }

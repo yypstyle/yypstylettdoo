@@ -1,5 +1,5 @@
 /* ===== 报关初稿生成器 v6.5 — Service Worker ===== */
-const CACHE_NAME = 'customs-v6.5-v156-pink';
+const CACHE_NAME = 'customs-v6.5-v157-pink';
 
 const PRECACHE_URLS = [
   './11.html',
@@ -136,17 +136,19 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // 只处理 GET 请求
-  if (event.request.method !== 'GET') return;
-
   const url = new URL(event.request.url);
 
-  // v156: SW 代理下载 —— 手机上同一页面第二次起的 blob a.click() 下载可能被浏览器静默丢弃；
-  // 页面把文件写进 Cache Storage(sw-dl-v1) 后跳到 /sw-download/<name>?t=<token>，这里用缓存的附件响应
-  if (url.pathname.startsWith('/sw-download/')) {
+  // v156/v157: SW 代理下载 —— 手机上同一页面第二次起的 blob a.click() 下载可能被浏览器静默丢弃；
+  // 页面把文件写进 Cache Storage(sw-dl-v1) 后跳到 ./sw-download/<name>?t=<token>，这里用缓存的附件响应。
+  // ⚠ GitHub Pages 在子路径（/yypstylettdoo/）→ pathname 是 /yypstylettdoo/sw-download/… → 必须用 includes 判断
+  if (url.pathname.indexOf('/sw-download/') !== -1) {
     event.respondWith((async () => {
       try {
         const c = await caches.open('sw-dl-v1');
+        if (event.request.method === 'HEAD') {
+          const got = await c.match(url.origin + url.pathname + url.search);
+          return new Response(null, { status: got ? 200 : 404 });
+        }
         const r = await c.match(event.request);
         if (r) { await c.delete(event.request); return r; }
       } catch (e) {}
@@ -154,6 +156,9 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
+
+  // 只处理 GET 请求
+  if (event.request.method !== 'GET') return;
 
   // 同源核心资源（页面/模板/清单）：网络优先——在线时永远拿最新版，
   // 断网或超时才回退缓存。解决"上传后手机要开两次才更新"的问题。
