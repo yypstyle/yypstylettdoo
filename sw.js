@@ -1,5 +1,5 @@
 /* ===== 报关初稿生成器 v6.5 — Service Worker ===== */
-const CACHE_NAME = 'customs-v6.5-v157-pink';
+const CACHE_NAME = 'customs-v6.5-v158-pink';
 
 const PRECACHE_URLS = [
   './11.html',
@@ -150,7 +150,7 @@ self.addEventListener('fetch', event => {
           return new Response(null, { status: got ? 200 : 404 });
         }
         const r = await c.match(event.request);
-        if (r) { await c.delete(event.request); return r; }
+        if (r) return r;   // v158: 不再用后即删（页面「点此下载」按钮可复用同一 url 再下）
       } catch (e) {}
       return new Response('expired', { status: 404 });
     })());

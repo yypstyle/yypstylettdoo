@@ -718,7 +718,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 	<link rel="apple-touch-icon" href="icon-192.png">
 		<script src="./vendor/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
 <body>
-<h1>报关初稿生成器<span id="appVer" class="ver-badge">V157</span></h1>
+<h1>报关初稿生成器<span id="appVer" class="ver-badge">V158</span></h1>
 <div class="tabs-bar" id="carTabsBar"><button class="tabs-tab" onclick="switchCarTab(0)" ondblclick="renameCarTab(0,this)"><span class="tabs-dot edit"></span>19-1<span class="tabs-del" onclick="delCarTab(0,event)">×</span></button><button class="tabs-tab active" onclick="switchCarTab(1)" ondblclick="renameCarTab(1,this)"><span class="tabs-dot edit"></span>67-1<span class="tabs-del" onclick="delCarTab(1,event)">×</span></button><button class="tabs-tab" onclick="switchCarTab(2)" ondblclick="renameCarTab(2,this)"><span class="tabs-dot edit"></span>21-1<span class="tabs-del" onclick="delCarTab(2,event)">×</span></button><button class="tabs-add" onclick="addCarTab()">+</button></div>
 <div class="card" style="padding:12px 20px;cursor:pointer" onclick="toggleApi()">
   <span style="font-size:13px;font-weight:500">API 设置</span><span id="apiDot" style="float: right; color: var(--pastel-green-text); font-size: 12px;">已设置</span>
@@ -3753,25 +3753,42 @@ function xfConfirm(msg){
 // v156: 手机上同一页面第二次起的 blob a.click() 下载可能被浏览器静默丢弃（刷新后第一次又能下）——
 // 改走 Service Worker 代理下载：文件先写进 Cache Storage，再跳到 /sw-download/ 由 SW 以附件响应（系统下载通道，可重复使用）
 async function saveBlobToDevice(blob,fileName){
+  // v158: Android Chrome 对「无手势的自动下载」只放行 1 次/页面 → 生成完直接触发常被静默丢弃。
+  //       所以记录可复用地址，导出成功后显示「点此下载表格」按钮（手指点按=用户手势，Chrome 不再拦，可反复下）
+  if(window.__lastDlIsBlob&&window.__lastDlUrl){try{URL.revokeObjectURL(window.__lastDlUrl);}catch(e){}}
+  window.__lastDlUrl=null;window.__lastDlIsBlob=false;window.__lastDlName=fileName;
   try{
     if(navigator.serviceWorker&&navigator.serviceWorker.controller){
       const buf=await blob.arrayBuffer();
       const token='d'+Date.now().toString(36)+Math.floor(Math.random()*1e8).toString(36);
       const url='./sw-download/'+encodeURIComponent(fileName)+'?t='+token;
       const c=await caches.open('sw-dl-v1');
-      try{if((await c.keys()).length>8)await c.clear();}catch(e){}
+      try{if((await c.keys()).length>12)await c.clear();}catch(e){}
       await c.put(url,new Response(buf,{headers:{'Content-Type':blob.type||'application/octet-stream','Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(fileName)}}));
       // v157: HEAD 探测 SW 是否接管（旧 SW 还没升级 / 未拦截 → 不跳转，删缓存并回退 a.download，避免跳到 404 页）
       const probe=await fetch(url,{method:'HEAD',cache:'no-store'});
       if(!probe.ok){try{await c.delete(url);}catch(e){}throw new Error('sw-download 未接管 HTTP '+probe.status);}
-      location.href=url;
+      window.__lastDlUrl=url;window.__lastDlIsBlob=false;
+      location.href=url;          // 先自动试一次（第一轮页面可能成功）
       return true;
     }
   }catch(e){console.warn('[DL] SW 下载失败，回退 a.download:',e);}
   const u=URL.createObjectURL(blob);const l=document.createElement('a');
   l.href=u;l.download=fileName;l.style.display='none';document.body.appendChild(l);l.click();
-  setTimeout(function(){try{document.body.removeChild(l);}catch(e){}URL.revokeObjectURL(u);},60000);
+  setTimeout(function(){try{document.body.removeChild(l);}catch(e){}},10000);   // blob URL 不立刻 revoke（供 dlAgain 复用）
+  window.__lastDlUrl=u;window.__lastDlIsBlob=true;
   return false;
+}
+// v158: 「点此下载表格」按钮：在点击手势内触发下载（Android Chrome 对用户手势内的下载不限次数）
+function dlAgain(){
+  const u=window.__lastDlUrl;
+  if(!u){showResult('请先点「导出数据」生成表格','提示');return;}
+  if(window.__lastDlIsBlob){
+    const a=document.createElement('a');a.href=u;a.download=window.__lastDlName||'导出表格.xlsx';a.style.display='none';document.body.appendChild(a);a.click();
+    setTimeout(function(){try{document.body.removeChild(a);}catch(e){}},10000);
+  }else{
+    location.href=u;
+  }
 }
 async function exportData(){try{await exportDataCore();}catch(e){alert('导出失败: '+e.message);console.error(e);}}
 async function exportDataCore(){
@@ -3967,7 +3984,7 @@ async function exportDataCore(){
       if(typeof autoUploadToPC==='function')autoUploadToPC(b2,fileName);
       await saveBlobToDevice(b2,fileName);
     }
-    showResult('已下载: '+fileName+(window.__exceljsFailed?'（简化格式，部分样式可能丢失）':'')+(mdOverflow>0?'（注意：产品数超过 34，报关明细表缺 '+mdOverflow+' 个）':''),'导出成功');
+    showResult('已下载: '+fileName+(window.__exceljsFailed?'（简化格式，部分样式可能丢失）':'')+(mdOverflow>0?'（注意：产品数超过 34，报关明细表缺 '+mdOverflow+' 个）':'')+'<br><br><button onclick="dlAgain()" style="padding:8px 14px;background:#ff6f9c;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">⬇ 没看到下载？点此下载表格</button>','导出成功');
   }catch(e){
     alert('导出失败: '+e.message);
     console.error(e);
