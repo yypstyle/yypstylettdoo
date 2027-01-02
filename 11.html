@@ -718,7 +718,7 @@ textarea::placeholder,input::placeholder{color:#a59098!important;font-style:norm
 	<link rel="apple-touch-icon" href="icon-192.png">
 		<script src="./vendor/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script></head>
 <body>
-<h1>报关初稿生成器<span id="appVer" class="ver-badge">V155</span></h1>
+<h1>报关初稿生成器<span id="appVer" class="ver-badge">V156</span></h1>
 <div class="tabs-bar" id="carTabsBar"><button class="tabs-tab" onclick="switchCarTab(0)" ondblclick="renameCarTab(0,this)"><span class="tabs-dot edit"></span>19-1<span class="tabs-del" onclick="delCarTab(0,event)">×</span></button><button class="tabs-tab active" onclick="switchCarTab(1)" ondblclick="renameCarTab(1,this)"><span class="tabs-dot edit"></span>67-1<span class="tabs-del" onclick="delCarTab(1,event)">×</span></button><button class="tabs-tab" onclick="switchCarTab(2)" ondblclick="renameCarTab(2,this)"><span class="tabs-dot edit"></span>21-1<span class="tabs-del" onclick="delCarTab(2,event)">×</span></button><button class="tabs-add" onclick="addCarTab()">+</button></div>
 <div class="card" style="padding:12px 20px;cursor:pointer" onclick="toggleApi()">
   <span style="font-size:13px;font-weight:500">API 设置</span><span id="apiDot" style="float: right; color: var(--pastel-green-text); font-size: 12px;">已设置</span>
@@ -3750,6 +3750,26 @@ function xfConfirm(msg){
     document.body.appendChild(ov);
   });
 }
+// v156: 手机上同一页面第二次起的 blob a.click() 下载可能被浏览器静默丢弃（刷新后第一次又能下）——
+// 改走 Service Worker 代理下载：文件先写进 Cache Storage，再跳到 /sw-download/ 由 SW 以附件响应（系统下载通道，可重复使用）
+async function saveBlobToDevice(blob,fileName){
+  try{
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+      const buf=await blob.arrayBuffer();
+      const token='d'+Date.now().toString(36)+Math.floor(Math.random()*1e8).toString(36);
+      const url='./sw-download/'+encodeURIComponent(fileName)+'?t='+token;
+      const c=await caches.open('sw-dl-v1');
+      try{if((await c.keys()).length>8)await c.clear();}catch(e){}
+      await c.put(url,new Response(buf,{headers:{'Content-Type':blob.type||'application/octet-stream','Content-Disposition':"attachment; filename*=UTF-8''"+encodeURIComponent(fileName)}}));
+      location.href=url;
+      return true;
+    }
+  }catch(e){console.warn('[DL] SW 下载失败，回退 a.download:',e);}
+  const u=URL.createObjectURL(blob);const l=document.createElement('a');
+  l.href=u;l.download=fileName;l.style.display='none';document.body.appendChild(l);l.click();
+  setTimeout(function(){try{document.body.removeChild(l);}catch(e){}URL.revokeObjectURL(u);},60000);
+  return false;
+}
 async function exportData(){try{await exportDataCore();}catch(e){alert('导出失败: '+e.message);console.error(e);}}
 async function exportDataCore(){
   if(matchedItems.length===0){alert('没有数据');showResult('没有数据，请先完成匹配','导出提示');return;}
@@ -3918,9 +3938,7 @@ async function exportDataCore(){
       out=await restoreDynamicArray(out);
       const b=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       if(typeof autoUploadToPC==='function')autoUploadToPC(b,fileName);
-      const u=URL.createObjectURL(b);const l=document.createElement('a');
-      l.href=u;l.download=fileName;l.style.display='none';document.body.appendChild(l);l.click();
-      setTimeout(function(){try{document.body.removeChild(l);}catch(e){}URL.revokeObjectURL(u);},60000);
+      await saveBlobToDevice(b,fileName);
     }else{
       const wb2=XLSX.read(bytes,{type:'array',cellStyles:true,cellFormula:true});
       const ws2=wb2.Sheets['工作表2'];
@@ -3944,9 +3962,7 @@ async function exportDataCore(){
       out2=await restoreDynamicArray(out2);
       const b2=new Blob([out2],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       if(typeof autoUploadToPC==='function')autoUploadToPC(b2,fileName);
-      const u2=URL.createObjectURL(b2);const l2=document.createElement('a');
-      l2.href=u2;l2.download=fileName;l2.style.display='none';document.body.appendChild(l2);l2.click();
-      setTimeout(function(){try{document.body.removeChild(l2);}catch(e){}URL.revokeObjectURL(u2);},60000);
+      await saveBlobToDevice(b2,fileName);
     }
     showResult('已下载: '+fileName+(window.__exceljsFailed?'（简化格式，部分样式可能丢失）':'')+(mdOverflow>0?'（注意：产品数超过 34，报关明细表缺 '+mdOverflow+' 个）':''),'导出成功');
   }catch(e){
